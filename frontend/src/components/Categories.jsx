@@ -17,14 +17,20 @@ const Categories = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="section-padding bg-white" id="categories">
-      <div className="lux-container text-center">
+    <section className="section-padding bg-[#120E0D] text-ivory border-t border-gold/15 relative overflow-hidden" id="categories">
+      <div
+        className="absolute inset-0 pointer-events-none opacity-25"
+        style={{
+          backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(82, 18, 29, 0.55), transparent 60%)'
+        }}
+      />
+      <div className="lux-container text-center relative z-10">
         
         <div className="luxury-divider"></div>
-        <h2 className="text-4xl md:text-5xl font-heading text-maroon font-bold mb-4 uppercase tracking-[0.1em]">
-          Shop by <span className="italic font-light text-gold">Category</span>
+        <h2 className="text-4xl md:text-5xl font-heading text-ivory font-bold mb-4 uppercase tracking-[0.1em]">
+          Shop by <span className="italic font-light text-[#D8BE86]">Category</span>
         </h2>
-        <p className="font-body text-[11px] font-bold tracking-[0.4em] text-dark/70 uppercase mb-16">
+        <p className="font-body text-[11px] font-bold tracking-[0.4em] text-ivory/60 uppercase mb-16">
           A World of Weaves
         </p>
 
@@ -36,11 +42,11 @@ const Categories = () => {
                 key={cat.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -10 }}
+                whileHover={{ y: -8 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, delay: index * 0.1 }}
                 onClick={() => navigate(`/collections/${cat.id}`)}
-                className={`${layout.span} group relative rounded-xl border border-gold/10 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 bg-cream cursor-pointer min-h-[250px] md:h-auto block`}
+                className={`${layout.span} group relative rounded-xl border border-gold/25 hover:border-[#D8BE86] overflow-hidden shadow-2xl transition-all duration-500 bg-[#1E1817] cursor-pointer min-h-[250px] md:h-auto block`}
               >
               <div className="block w-full h-full">
                   <img 

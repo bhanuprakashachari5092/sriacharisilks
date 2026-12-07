@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CinematicScrollStory from '../components/CinematicScrollStory';
 import MagazineLookbook from '../components/MagazineLookbook';
 import DarkLuxuryStore from '../components/DarkLuxuryStore';
-import BlouseStudio from '../components/BlouseStudio';
 import Categories from '../components/Categories';
 import Heritage from '../components/Heritage';
 import SignaturePieces from '../components/SignaturePieces';
@@ -51,9 +50,6 @@ const Home = () => {
             </div>
             <div className="cinematic-section">
                 <DarkLuxuryStore />
-            </div>
-            <div className="cinematic-section">
-                <BlouseStudio />
             </div>
             <div className="cinematic-section">
                 <Categories />

@@ -32,15 +32,15 @@ const Footer = () => {
     ];
 
     return (
-        <footer className="bg-dark text-cream pt-24 pb-12 selection:bg-gold selection:text-dark">
+        <footer className="bg-dark text-cream pt-24 pb-12 border-t border-gold/20 selection:bg-gold selection:text-dark">
             <div className="lux-container text-center lg:text-left grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
                 
                 {/* Brand Identity */}
                 <div className="lg:col-span-4 space-y-8 flex flex-col items-center lg:items-start text-center lg:text-left">
                     <h2 className="text-4xl lg:text-5xl font-heading text-white tracking-widest font-bold uppercase">
-                        Sri Achari's
+                        Sri Achari
                     </h2>
-                    <h3 className="text-2xl font-heading text-gold italic font-light tracking-[0.3em] -mt-4">Silks</h3>
+                    <h3 className="text-2xl font-heading text-[#D8BE86] italic font-light tracking-[0.3em] -mt-4">Silks</h3>
                     <p className="font-body font-light text-cream/70 text-sm leading-loose max-w-sm mt-6">
                         Preserving the legacy of India's royal courts through masterfully handwoven pure silk and authentic zari.
                     </p>
