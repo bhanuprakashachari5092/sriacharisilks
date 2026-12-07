@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { supabase } from '../lib/supabase';
+import { fetchCollections as fetchSheetsCollections } from '../lib/sheetsApi';
 
 const StoreContext = createContext(null);
 
@@ -81,14 +81,7 @@ export const StoreProvider = ({ children }) => {
         setLoadingProducts(true);
         setProductsError(null);
         try {
-            const { data, error } = await supabase
-                .from('collections')
-                .select('*')
-                .eq('status', 'Live')
-                .order('created_at', { ascending: false });
-
-            if (error) throw error;
-            const list = data || [];
+            const list = await fetchSheetsCollections({ includeDrafts: false });
             setProducts(list);
             if (list.length > 0) {
                 setSelectedProduct((prev) => prev || list[0]);

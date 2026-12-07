@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { fetchCollectionById, addBooking } from '../lib/sheetsApi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ShoppingBag, ChevronLeft, ChevronRight, Check, X, MapPin, Send } from 'lucide-react';
 
@@ -12,19 +12,15 @@ const ProductPage = () => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [isAdded, setIsAdded] = useState(false);
     const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
+    const [customerName, setCustomerName] = useState('');
+    const [customerPhone, setCustomerPhone] = useState('');
     const [addressDetails, setAddressDetails] = useState('');
 
     useEffect(() => {
         const fetchProduct = async () => {
             setLoading(true);
             try {
-                const { data, error } = await supabase
-                    .from('collections')
-                    .select('*')
-                    .eq('id', id)
-                    .single();
-                
-                if (error) throw error;
+                const data = await fetchCollectionById(id);
                 setProduct(data);
             } catch (err) {
                 console.error("Error fetching product:", err);
@@ -82,25 +78,39 @@ const ProductPage = () => {
         }, 1500);
     };
 
-    const handleWhatsAppSubmit = () => {
-        if (!addressDetails.trim()) {
-            alert("Please enter your complete address and pincode.");
+    const handleWhatsAppSubmit = async () => {
+        if (!customerName.trim() || !customerPhone.trim() || !addressDetails.trim()) {
+            alert("Please enter your name, phone number, and complete delivery address.");
             return;
         }
 
         const firstImage = imageUrls[0] || '';
-        const rawMessage = `*Hello Sri Achari's*,\n\nI want to order this beautiful saree:\n\n*Product Name:* ${product.name}\n*S.No:* ${product.sno}\n*Price:* ₹${Number(product.cost).toLocaleString('en-IN')}\n*Image Link:* ${firstImage}\n\n*My Delivery Address & Pincode:*\n${addressDetails}`;
+        try {
+            await addBooking({
+                product_id: product.id,
+                product_name: product.name,
+                sno: product.sno || '',
+                cost: Number(product.cost || 0),
+                image: firstImage,
+                customer_name: customerName.trim(),
+                phone: customerPhone.trim(),
+                address: addressDetails.trim(),
+                blouse_config: 'Standard Unstitched Blouse Piece',
+                status: 'New'
+            });
+        } catch (err) {
+            console.error('Failed to log booking to Google Sheets:', err);
+        }
+
+        const rawMessage = `*Hello Sri Achari Silks*,\n\nI want to order this beautiful saree:\n\n*Customer:* ${customerName.trim()}\n*Phone:* ${customerPhone.trim()}\n*Product Name:* ${product.name}\n*S.No:* ${product.sno}\n*Price:* ₹${Number(product.cost).toLocaleString('en-IN')}\n*Image Link:* ${firstImage}\n\n*My Delivery Address & Pincode:*\n${addressDetails}`;
         
-        // WhatsApp Short Links (like wa.me/qr/ or wa.me/message/) often IGNORE customized "?text=" queries.
-        // For the automated text to work perfectly, we NEED to use the classic formatting: 
-        // https://wa.me/91XXXXXXXXXX?text=...
-        
-        // Updated with user's provided number
         const phoneNumber = "918985541157"; 
         const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(rawMessage)}`;
         
         window.open(url, '_blank');
         setIsAddressModalOpen(false);
+        setCustomerName('');
+        setCustomerPhone('');
         setAddressDetails('');
     };
 
@@ -308,13 +318,29 @@ const ProductPage = () => {
                                 </p>
                             </div>
 
-                            <textarea 
-                                value={addressDetails}
-                                onChange={(e) => setAddressDetails(e.target.value)}
-                                placeholder="E.g. Door No, Street, Landmark, City, State, Pincode"
-                                rows="4"
-                                className="w-full p-4 bg-cream/50 border border-gold/20 rounded-2xl focus:border-maroon outline-none transition-all text-sm mb-6 resize-none"
-                            ></textarea>
+                            <div className="space-y-3 mb-6">
+                                <input
+                                    type="text"
+                                    value={customerName}
+                                    onChange={(e) => setCustomerName(e.target.value)}
+                                    placeholder="Your Full Name"
+                                    className="w-full p-3.5 bg-cream/50 border border-gold/20 rounded-xl focus:border-maroon outline-none transition-all text-sm"
+                                />
+                                <input
+                                    type="tel"
+                                    value={customerPhone}
+                                    onChange={(e) => setCustomerPhone(e.target.value)}
+                                    placeholder="WhatsApp / Mobile Number"
+                                    className="w-full p-3.5 bg-cream/50 border border-gold/20 rounded-xl focus:border-maroon outline-none transition-all text-sm"
+                                />
+                                <textarea 
+                                    value={addressDetails}
+                                    onChange={(e) => setAddressDetails(e.target.value)}
+                                    placeholder="E.g. Door No, Street, Landmark, City, State, Pincode"
+                                    rows="3"
+                                    className="w-full p-3.5 bg-cream/50 border border-gold/20 rounded-xl focus:border-maroon outline-none transition-all text-sm resize-none"
+                                ></textarea>
+                            </div>
 
                             <button 
                                 onClick={handleWhatsAppSubmit}

@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import {
+    fetchCollections as fetchSheetsCollections,
+    addCollection as addSheetsCollection,
+    updateCollection as updateSheetsCollection,
+    deleteCollection as deleteSheetsCollection,
+    fetchBookings as fetchSheetsBookings,
+    updateBookingStatus as updateSheetsBookingStatus,
+    getSheetsWebAppUrl,
+    setSheetsWebAppUrl
+} from '../lib/sheetsApi';
 import { useStore } from '../context/StoreContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trash2, Edit3, Plus, Search, Image as ImageIcon, X, AlertCircle, CheckCircle, LogOut, Package, Sparkles } from 'lucide-react';
+import { Trash2, Edit3, Plus, Search, Image as ImageIcon, X, CheckCircle, LogOut, Package, Sparkles, Users, Link2 } from 'lucide-react';
 
 // Converts Google Drive share links into direct image URLs, leaves other URLs intact
 const normalizeImageUrl = (rawUrl) => {
@@ -39,7 +48,12 @@ const AdminDashboard = () => {
     const navigate = useNavigate();
     const { refreshProducts } = useStore();
     const [collections, setCollections] = useState([]);
+    const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadingBookings, setLoadingBookings] = useState(true);
+    const [activeTab, setActiveTab] = useState('collections'); // 'collections' | 'bookings'
+    const [sheetsUrlInput, setSheetsUrlInput] = useState(() => getSheetsWebAppUrl());
+    const [showSheetsConfig, setShowSheetsConfig] = useState(false);
 
     const [formData, setFormData] = useState({
         sno: '',
@@ -65,27 +79,53 @@ const AdminDashboard = () => {
             navigate('/admin/login');
         }
         fetchCollections();
+        fetchBookings();
     }, []);
 
     const fetchCollections = async () => {
         try {
             setLoading(true);
-
-            const { data, error } = await supabase
-                .from("collections")
-                .select("*")
-                .order("created_at", { ascending: false });
-
-            if (error) {
-                console.error("Fetch error:", error);
-            } else {
-                setCollections(data);
-            }
+            const data = await fetchSheetsCollections({ includeDrafts: true });
+            setCollections(data || []);
         } catch (err) {
-            console.error("Unexpected error:", err);
+            console.error("Fetch collections error:", err);
+            setMessage(`Error loading collections: ${err.message}`);
+        } finally {
+            setLoading(false);
         }
+    };
 
-        setLoading(false);
+    const fetchBookings = async () => {
+        try {
+            setLoadingBookings(true);
+            const data = await fetchSheetsBookings();
+            setBookings(data || []);
+        } catch (err) {
+            console.error("Fetch bookings error:", err);
+        } finally {
+            setLoadingBookings(false);
+        }
+    };
+
+    const handleSaveSheetsUrl = () => {
+        setSheetsWebAppUrl(sheetsUrlInput);
+        setShowSheetsConfig(false);
+        setMessage(sheetsUrlInput.trim() ? 'Google Sheets connected! Syncing...' : 'Switched to Local Browser Storage');
+        fetchCollections();
+        fetchBookings();
+        refreshProducts();
+        setTimeout(() => setMessage(''), 4000);
+    };
+
+    const handleBookingStatusChange = async (id, nextStatus) => {
+        try {
+            await updateSheetsBookingStatus(id, nextStatus);
+            setBookings((prev) => prev.map((b) => (String(b.id) === String(id) ? { ...b, status: nextStatus } : b)));
+            setMessage('Booking status updated');
+            setTimeout(() => setMessage(''), 3000);
+        } catch (err) {
+            setMessage(`Error updating booking: ${err.message}`);
+        }
     };
 
     const handleLogout = () => {
@@ -175,36 +215,17 @@ const AdminDashboard = () => {
             };
 
             if (isEditing) {
-                const { error } = await supabase
-                    .from("collections")
-                    .update(payload)
-                    .eq('id', editingId)
-                    .select();
-
-                if (error) {
-                    console.error("Supabase update error:", error);
-                    setMessage(`Error while updating: ${error.message}`);
-                } else {
-                    setMessage("Masterpiece updated successfully");
-                    await fetchCollections();
-                    refreshProducts();
-                    clearForm();
-                }
+                await updateSheetsCollection(editingId, payload);
+                setMessage("Masterpiece updated successfully");
+                await fetchCollections();
+                refreshProducts();
+                clearForm();
             } else {
-                const { error } = await supabase
-                    .from("collections")
-                    .insert([payload])
-                    .select();
-
-                if (error) {
-                    console.error("Supabase insert error:", error);
-                    setMessage(`Error while saving: ${error.message}`);
-                } else {
-                    setMessage("New masterpiece added successfully");
-                    await fetchCollections();
-                    refreshProducts();
-                    clearForm();
-                }
+                await addSheetsCollection(payload);
+                setMessage("New masterpiece added successfully");
+                await fetchCollections();
+                refreshProducts();
+                clearForm();
             }
         } catch (err) {
             console.error("Unexpected submit error:", err);
@@ -246,18 +267,13 @@ const AdminDashboard = () => {
     const handleDelete = async (id) => {
         if (window.confirm('Are you sure you want to remove this masterpiece from the collection?')) {
             try {
-                const { error } = await supabase
-                    .from('collections')
-                    .delete()
-                    .eq('id', id);
-
-                if (error) throw error;
+                await deleteSheetsCollection(id);
                 setMessage('Masterpiece removed from atelier');
                 await fetchCollections();
                 refreshProducts();
             } catch (error) {
                 console.error('Error deleting:', error);
-                setMessage('Error removing collection');
+                setMessage(`Error removing collection: ${error.message}`);
             }
             setTimeout(() => setMessage(''), 4000);
         }
@@ -302,14 +318,77 @@ const AdminDashboard = () => {
                             </p>
                         )}
                     </div>
-                    <button
-                        onClick={handleLogout}
-                        className="group flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] px-6 py-3 bg-white/5 border border-white/10 rounded-full hover:bg-maroon hover:border-maroon hover:text-white transition-all duration-500 backdrop-blur-md"
-                    >
-                        <LogOut size={14} className="group-hover:-translate-x-1 transition-transform" />
-                        Secure Logout
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <button
+                            onClick={() => setActiveTab('collections')}
+                            className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] px-5 py-3 rounded-full border transition-all cursor-pointer ${
+                                activeTab === 'collections'
+                                    ? 'bg-gold text-dark border-gold'
+                                    : 'bg-white/5 border-white/10 text-cream/70 hover:text-white'
+                            }`}
+                        >
+                            <Package size={14} />
+                            Collections ({collections.length})
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('bookings')}
+                            className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] px-5 py-3 rounded-full border transition-all cursor-pointer ${
+                                activeTab === 'bookings'
+                                    ? 'bg-gold text-dark border-gold'
+                                    : 'bg-white/5 border-white/10 text-cream/70 hover:text-white'
+                            }`}
+                        >
+                            <Users size={14} />
+                            Bookings ({bookings.length})
+                        </button>
+                        <button
+                            onClick={() => setShowSheetsConfig((v) => !v)}
+                            className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] px-5 py-3 bg-white/5 border border-gold/30 text-gold rounded-full hover:bg-gold hover:text-dark transition-all cursor-pointer"
+                        >
+                            <Link2 size={14} />
+                            {getSheetsWebAppUrl() ? 'Sheets Connected' : 'Connect Google Sheets'}
+                        </button>
+                        <button
+                            onClick={handleLogout}
+                            className="group flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] px-5 py-3 bg-white/5 border border-white/10 rounded-full hover:bg-maroon hover:border-maroon hover:text-white transition-all duration-500 backdrop-blur-md cursor-pointer"
+                        >
+                            <LogOut size={14} className="group-hover:-translate-x-1 transition-transform" />
+                            Logout
+                        </button>
+                    </div>
                 </motion.div>
+
+                {/* Google Sheets Setup Bar */}
+                {showSheetsConfig && (
+                    <div className="bg-white/5 border border-gold/30 rounded-2xl p-5 mb-8 space-y-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+                                Google Sheets Web App URL (Collections & Bookings)
+                            </span>
+                            <button onClick={() => setShowSheetsConfig(false)} className="text-cream/50 hover:text-white cursor-pointer">
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <input
+                                type="url"
+                                value={sheetsUrlInput}
+                                onChange={(e) => setSheetsUrlInput(e.target.value)}
+                                placeholder="https://script.google.com/macros/s/.../exec"
+                                className="flex-1 bg-dark/60 border border-white/15 px-4 py-3 rounded-xl text-xs text-cream outline-none focus:border-gold"
+                            />
+                            <button
+                                onClick={handleSaveSheetsUrl}
+                                className="px-6 py-3 bg-gold text-dark rounded-xl text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-cream transition-colors cursor-pointer"
+                            >
+                                Save & Sync
+                            </button>
+                        </div>
+                        <p className="text-[10px] text-cream/50">
+                            Deploy <code className="text-gold">google-apps-script/Code.gs</code> as a Web App in your Google Sheet and paste its URL here (or set <code className="text-gold">VITE_GSHEETS_WEBAPP_URL</code> in Vercel). Without a URL, data is saved locally in this browser.
+                        </p>
+                    </div>
+                )}
 
                 {/* Status Message */}
                 <AnimatePresence>
@@ -326,6 +405,64 @@ const AdminDashboard = () => {
                     )}
                 </AnimatePresence>
 
+                {activeTab === 'bookings' ? (
+                    <div className="bg-white/5 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/10 p-6 md:p-8 space-y-6">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-5">
+                            <div>
+                                <h2 className="font-heading text-2xl text-white uppercase tracking-widest">
+                                    Customer Bookings
+                                </h2>
+                                <p className="text-[11px] text-cream/50 uppercase tracking-[0.2em] mt-1">
+                                    Separate Bookings Sheet • {bookings.length} Total Orders
+                                </p>
+                            </div>
+                        </div>
+
+                        {loadingBookings ? (
+                            <p className="text-xs text-gold uppercase tracking-widest py-12 text-center">Loading Bookings...</p>
+                        ) : bookings.length === 0 ? (
+                            <p className="text-sm text-cream/50 py-16 text-center">
+                                No customer bookings recorded yet. Orders placed via WhatsApp will appear here automatically.
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                                {bookings.map((b) => (
+                                    <div key={b.id} className="bg-black/30 border border-gold/20 rounded-2xl p-5 space-y-3">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <span className="text-[9px] uppercase tracking-[0.25em] text-gold font-bold block">
+                                                    {b.created_at ? new Date(b.created_at).toLocaleString() : 'Recent Order'}
+                                                </span>
+                                                <h3 className="font-heading text-xl text-white mt-0.5">{b.customer_name || 'Customer'}</h3>
+                                                <p className="text-xs text-gold/90 font-semibold">{b.phone}</p>
+                                            </div>
+                                            <select
+                                                value={b.status || 'New'}
+                                                onChange={(e) => handleBookingStatusChange(b.id, e.target.value)}
+                                                className="bg-dark border border-gold/30 rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-cream outline-none cursor-pointer"
+                                            >
+                                                <option value="New">New</option>
+                                                <option value="Confirmed">Confirmed</option>
+                                                <option value="Shipped">Shipped</option>
+                                                <option value="Completed">Completed</option>
+                                            </select>
+                                        </div>
+                                        <div className="pt-2 border-t border-white/10 text-xs space-y-1">
+                                            <p className="text-white font-semibold">
+                                                {b.product_name} {b.sno ? `(S.No: ${b.sno})` : ''}
+                                            </p>
+                                            <p className="text-gold font-bold">₹ {Number(b.cost || 0).toLocaleString('en-IN')}</p>
+                                            {b.blouse_config && (
+                                                <p className="text-cream/60 text-[11px]">Blouse: {b.blouse_config}</p>
+                                            )}
+                                            <p className="text-cream/70 text-[11px] pt-1">{b.address}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                ) : (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-12">
 
                     {/* Left Form Section */}
@@ -647,7 +784,7 @@ const AdminDashboard = () => {
                                     </div>
                                 ) : (
                                     <div className="h-full min-h-[400px] flex flex-col items-center justify-center gap-5 text-cream/20">
-                                        <AlertCircle size={48} strokeWidth={1} />
+                                        <Package size={48} strokeWidth={1} />
                                         <p className="text-[11px] font-bold uppercase tracking-[0.3em]">Vault is empty or no matches found</p>
                                     </div>
                                 )}
@@ -655,6 +792,7 @@ const AdminDashboard = () => {
                         </div>
                     </motion.div>
                 </div>
+                )}
             </div>
 
             {/* Global Styles for Scrollbar specific to this component area if needed */}

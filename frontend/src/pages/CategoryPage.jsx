@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import SareeCard from '../components/SareeCard';
-import { supabase } from '../lib/supabase';
+import { fetchCollections as fetchSheetsCollections } from '../lib/sheetsApi';
 import { productCategories } from '../data/products';
 
 const CategoryPage = () => {
@@ -32,16 +32,12 @@ const CategoryPage = () => {
                     dbCategoryName = normalizedParam.charAt(0).toUpperCase() + normalizedParam.slice(1);
                 }
                 
-                // Fetch from Supabase
-                const { data, error } = await supabase
-                    .from('collections')
-                    .select('*')
-                    .eq('category', dbCategoryName)
-                    .eq('status', 'Live')
-                    .order('created_at', { ascending: false });
-
-                if (error) throw error;
-                setCollections(data || []);
+                // Fetch from Google Sheets / Store
+                const allLive = await fetchSheetsCollections({ includeDrafts: false });
+                const filtered = allLive.filter(
+                    (item) => (item.category || '').toLowerCase() === dbCategoryName.toLowerCase()
+                );
+                setCollections(filtered);
             } catch (err) {
                 console.error("Error fetching products:", err);
             } finally {

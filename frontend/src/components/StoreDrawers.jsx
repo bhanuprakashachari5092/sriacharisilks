@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Search, Heart, ShoppingBag, Trash2, Plus, Minus, Send, Sparkles, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, getProductImages } from '../context/StoreContext';
+import { addBooking } from '../lib/sheetsApi';
 
 const StoreDrawers = () => {
     const navigate = useNavigate();
@@ -25,6 +26,8 @@ const StoreDrawers = () => {
     } = useStore();
 
     const [searchQuery, setSearchQuery] = useState('');
+    const [customerName, setCustomerName] = useState('');
+    const [customerPhone, setCustomerPhone] = useState('');
     const [addressDetails, setAddressDetails] = useState('');
     const [showCheckoutForm, setShowCheckoutForm] = useState(false);
 
@@ -37,12 +40,39 @@ const StoreDrawers = () => {
         });
     }, [products, searchQuery]);
 
-    const handleWhatsAppCheckout = () => {
-        if (!addressDetails.trim()) {
-            alert('Please enter your complete delivery address and pincode.');
+    const handleWhatsAppCheckout = async () => {
+        if (!customerName.trim() || !customerPhone.trim() || !addressDetails.trim()) {
+            alert('Please enter your name, phone number, and delivery address.');
             return;
         }
         if (cart.length === 0) return;
+
+        // Log each booked item to Google Sheets (Bookings tab)
+        try {
+            await Promise.all(
+                cart.map((item) => {
+                    const p = item.product;
+                    const cfg = item.blouseConfig;
+                    const thumb = getProductImages(p)[0] || '';
+                    return addBooking({
+                        product_id: p.id,
+                        product_name: `${p.name} (x${item.quantity})`,
+                        sno: p.sno || '',
+                        cost: Number(p.cost || 0) * item.quantity,
+                        image: thumb,
+                        customer_name: customerName.trim(),
+                        phone: customerPhone.trim(),
+                        address: addressDetails.trim(),
+                        blouse_config: cfg
+                            ? `${cfg.style} | ${cfg.neck} | ${cfg.sleeve} | ${cfg.back}`
+                            : 'Standard',
+                        status: 'New'
+                    });
+                })
+            );
+        } catch (err) {
+            console.error('Error logging cart booking:', err);
+        }
 
         const lines = cart.map((item, idx) => {
             const p = item.product;
@@ -53,10 +83,12 @@ const StoreDrawers = () => {
             return `${idx + 1}. *${p.name}* (S.No: ${p.sno || 'N/A'}) x ${item.quantity} — ₹${(Number(p.cost || 0) * item.quantity).toLocaleString('en-IN')}\n${blouseSummary}`;
         });
 
-        const message = `*Hello Sri Achari Silks*,\n\nI would like to place an order:\n\n${lines.join('\n\n')}\n\n*Total Value:* ₹${cartTotal.toLocaleString('en-IN')}\n\n*Delivery Address & Pincode:*\n${addressDetails}`;
+        const message = `*Hello Sri Achari Silks*,\n\nI would like to place an order:\n\n*Customer:* ${customerName.trim()}\n*Phone:* ${customerPhone.trim()}\n\n${lines.join('\n\n')}\n\n*Total Value:* ₹${cartTotal.toLocaleString('en-IN')}\n\n*Delivery Address & Pincode:*\n${addressDetails}`;
         const url = `https://wa.me/918985541157?text=${encodeURIComponent(message)}`;
         window.open(url, '_blank');
         setShowCheckoutForm(false);
+        setCustomerName('');
+        setCustomerPhone('');
         setAddressDetails('');
     };
 
@@ -354,13 +386,27 @@ const StoreDrawers = () => {
                                     </div>
 
                                     {showCheckoutForm ? (
-                                        <div className="space-y-3">
+                                        <div className="space-y-2.5">
+                                            <input
+                                                type="text"
+                                                value={customerName}
+                                                onChange={(e) => setCustomerName(e.target.value)}
+                                                placeholder="Full Name"
+                                                className="w-full p-2.5 rounded-lg bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold"
+                                            />
+                                            <input
+                                                type="tel"
+                                                value={customerPhone}
+                                                onChange={(e) => setCustomerPhone(e.target.value)}
+                                                placeholder="WhatsApp / Mobile Number"
+                                                className="w-full p-2.5 rounded-lg bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold"
+                                            />
                                             <textarea
                                                 value={addressDetails}
                                                 onChange={(e) => setAddressDetails(e.target.value)}
                                                 placeholder="Enter delivery address & pincode..."
-                                                rows={3}
-                                                className="w-full p-3 rounded-xl bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold resize-none"
+                                                rows={2}
+                                                className="w-full p-2.5 rounded-lg bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold resize-none"
                                             />
                                             <div className="flex gap-2">
                                                 <button
