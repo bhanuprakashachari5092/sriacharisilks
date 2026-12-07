@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { useStore } from '../context/StoreContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Edit3, Plus, Search, Image as ImageIcon, X, AlertCircle, CheckCircle, LogOut, Package, Sparkles } from 'lucide-react';
 
@@ -12,14 +13,14 @@ const normalizeImageUrl = (rawUrl) => {
     // Match /file/d/FILE_ID/...
     const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (fileMatch && fileMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
+        return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1600`;
     }
 
     // Match ?id=FILE_ID or &id=FILE_ID (open?id=, uc?id=, thumbnail?id=)
     if (url.includes('drive.google.com')) {
         const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
         if (idMatch && idMatch[1]) {
-            return `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
+            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
         }
     }
 
@@ -36,6 +37,7 @@ const parseAndNormalizeUrls = (input) => {
 
 const AdminDashboard = () => {
     const navigate = useNavigate();
+    const { refreshProducts } = useStore();
     const [collections, setCollections] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -133,71 +135,84 @@ const AdminDashboard = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsSubmitting(true);
-        setMessage("Processing request...");
+
+        const trimmedName = (formData.name || '').trim();
+        if (!trimmedName) {
+            setMessage("Please enter a Product Name");
+            return;
+        }
+
+        const parsedCost = Number(formData.cost);
+        if (!formData.cost || Number.isNaN(parsedCost) || parsedCost <= 0) {
+            setMessage("Please enter a valid Cost (₹)");
+            return;
+        }
 
         const normalizedUrls = imageUrlList.map(normalizeImageUrl).filter(Boolean);
         const imageUrl = normalizedUrls.join(',');
 
         if (!imageUrl) {
             setMessage("Please add at least one Google Drive or image URL");
-            setIsSubmitting(false);
             return;
         }
 
+        const nextSno = formData.sno !== '' && formData.sno !== null
+            ? Number(formData.sno)
+            : collections.reduce((max, c) => Math.max(max, Number(c.sno) || 0), 0) + 1;
+
+        setIsSubmitting(true);
         setMessage("Updating Atelier Records...");
 
-        if (isEditing) {
-            const { data, error } = await supabase
-                .from("collections")
-                .update({
-                    sno: Number(formData.sno),
-                    name: formData.name,
-                    category: formData.category,
-                    description: formData.description,
-                    cost: Number(formData.cost),
-                    image: imageUrl,
-                    status: formData.status
-                })
-                .eq('id', editingId)
-                .select();
+        try {
+            const payload = {
+                sno: nextSno,
+                name: trimmedName,
+                category: formData.category || 'Kanchipuram',
+                description: (formData.description || '').trim(),
+                cost: parsedCost,
+                image: imageUrl,
+                status: formData.status || 'Live'
+            };
 
-            if (error) {
-                console.error("Supabase update error:", error);
-                setMessage("Error while updating collection");
-            } else {
-                setMessage("Masterpiece updated successfully");
-                fetchCollections();
-                clearForm();
-            }
-        } else {
-            const { data, error } = await supabase
-                .from("collections")
-                .insert([
-                    {
-                        sno: Number(formData.sno),
-                        name: formData.name,
-                        category: formData.category,
-                        description: formData.description,
-                        cost: Number(formData.cost),
-                        image: imageUrl,
-                        status: formData.status
-                    }
-                ])
-                .select();
+            if (isEditing) {
+                const { error } = await supabase
+                    .from("collections")
+                    .update(payload)
+                    .eq('id', editingId)
+                    .select();
 
-            if (error) {
-                console.error("Supabase insert error:", error);
-                setMessage("Error while saving collection");
+                if (error) {
+                    console.error("Supabase update error:", error);
+                    setMessage(`Error while updating: ${error.message}`);
+                } else {
+                    setMessage("Masterpiece updated successfully");
+                    await fetchCollections();
+                    refreshProducts();
+                    clearForm();
+                }
             } else {
-                setMessage("New masterpiece added successfully");
-                fetchCollections();
-                clearForm();
+                const { error } = await supabase
+                    .from("collections")
+                    .insert([payload])
+                    .select();
+
+                if (error) {
+                    console.error("Supabase insert error:", error);
+                    setMessage(`Error while saving: ${error.message}`);
+                } else {
+                    setMessage("New masterpiece added successfully");
+                    await fetchCollections();
+                    refreshProducts();
+                    clearForm();
+                }
             }
+        } catch (err) {
+            console.error("Unexpected submit error:", err);
+            setMessage(`Error: ${err.message || 'Unable to save collection'}`);
+        } finally {
+            setIsSubmitting(false);
+            setTimeout(() => setMessage(''), 5000);
         }
-        
-        setIsSubmitting(false);
-        setTimeout(() => setMessage(''), 4000);
     };
 
     const clearForm = () => {
@@ -238,7 +253,8 @@ const AdminDashboard = () => {
 
                 if (error) throw error;
                 setMessage('Masterpiece removed from atelier');
-                fetchCollections();
+                await fetchCollections();
+                refreshProducts();
             } catch (error) {
                 console.error('Error deleting:', error);
                 setMessage('Error removing collection');
@@ -438,6 +454,7 @@ const AdminDashboard = () => {
                                                             <img
                                                                 src={normalizedPreview}
                                                                 alt={`Photo ${idx + 1}`}
+                                                                referrerPolicy="no-referrer"
                                                                 className="w-full h-full object-cover"
                                                             />
                                                         ) : (
@@ -566,6 +583,7 @@ const AdminDashboard = () => {
                                                         <img
                                                             src={item.image ? item.image.split(',')[0] : ''}
                                                             alt={item.name}
+                                                            referrerPolicy="no-referrer"
                                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"
                                                         />
 
