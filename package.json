@@ -1,0 +1,17 @@
+{
+  "name": "online-silks",
+  "version": "1.0.0",
+  "description": "Sri Achari's Online Silks Root Configuration",
+  "scripts": {
+    "install:frontend": "cd frontend && npm install",
+    "install:backend": "cd backend && npm install",
+    "build": "npm run install:frontend && cd frontend && npm run build",
+    "start:frontend": "cd frontend && npm run dev",
+    "start:backend": "cd backend && node server.js"
+  },
+  "author": "Sri Achari's",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^8.1.0"
+  }
+}

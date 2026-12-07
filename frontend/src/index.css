@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* 🎩 SRI ACHARI SILKS — Luxury Boutique Theme (Tailwind 4) */
+@theme {
+  --color-maroon: #52121D;
+  --color-maroon-dark: #351018;
+  --color-burgundy: #351018;
+  --color-gold: #B08A45;
+  --color-champagne: #D8BE86;
+  --color-cream: #F6F0E7;
+  --color-ivory: #F6F0E7;
+  --color-dark: #171312;
+  --color-charcoal: #171312;
+  --color-white: #ffffff;
+  
+  --font-heading: "Cormorant Garamond", serif;
+  --font-body: "Montserrat", sans-serif;
+  
+  --shadow-lux: 0 20px 40px -15px rgba(82, 18, 29, 0.22);
+  --shadow-gold: 0 0 24px rgba(176, 138, 69, 0.35);
+  
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scale-up {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+}
+
+/* 🧶 Global Boutique Base Styles */
+@layer base {
+  * {
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    scroll-behavior: smooth;
+  }
+
+  a, button, [role="button"] {
+    cursor: pointer;
+  }
+
+  input, textarea, [contenteditable="true"] {
+    cursor: text;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-dark);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  
+  ::selection {
+    background-color: var(--color-maroon);
+    color: var(--color-white);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--color-maroon);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+
+  p {
+    line-height: 1.7;
+    font-weight: 400;
+    color: var(--color-dark);
+  }
+
+  /* Luxury Hero Heading */
+  .hero-heading {
+    @apply text-5xl md:text-7xl lg:text-8xl;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* 🧺 Premium Boutique Components */
+@layer components {
+  .lux-container {
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .section-padding {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  @media (min-width: 768px) {
+    .section-padding {
+      padding-top: 8rem;
+      padding-bottom: 8rem;
+    }
+  }
+
+  /* 💎 Premium Boutique Button */
+  .btn-premium {
+    @apply px-8 py-4 bg-white text-maroon-dark rounded-md font-bold text-sm uppercase tracking-widest transition-all duration-300 inline-flex items-center justify-center;
+    box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.4);
+  }
+
+  .btn-premium:hover {
+    @apply bg-maroon-dark scale-103;
+    box-shadow: var(--shadow-gold);
+  }
+
+  /* 🕯️ Fashion Editorial Image Styling */
+  .img-luxury {
+    @apply overflow-hidden rounded-lg relative block bg-dark;
+  }
+
+  .img-luxury img {
+    @apply w-full h-full object-cover transition-transform duration-700 ease-in-out;
+  }
+
+  .img-luxury:hover img {
+    @apply scale-105;
+  }
+
+  /* 🃏 Product Card Luxury */
+  .card-luxury {
+    @apply bg-white rounded-xl overflow-hidden transition-all duration-300 border border-gold/10;
+    box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
+  }
+
+  .card-luxury:hover {
+    box-shadow: 0 20px 40px -10px rgba(123, 15, 27, 0.15);
+  }
+
+  /* 📏 Luxury Divider */
+  .luxury-divider {
+    @apply w-24 h-px bg-gold mx-auto my-8 opacity-50;
+  }
+
+  /* 📍 Sticky Navbar Improvement */
+  .navbar-sticky {
+    @apply sticky top-0 z-50 transition-all duration-300 bg-cream/80 backdrop-blur-md;
+  }
+
+  .navbar-scrolled {
+    @apply shadow-md py-4;
+  }
+}
+
+/* 🌬️ Animation Utilities */
+@layer utilities {
+  .animate-luxury-fade {
+    animation: fade-in-up 0.8s ease-out forwards;
+  }
+
+  .scroll-fade-up {
+    @apply opacity-0 translate-y-8 transition-all duration-700;
+  }
+
+  .scroll-reveal {
+    @apply opacity-100 translate-y-0;
+  }
+
+  .bg-luxury-gradient {
+    background: linear-gradient(135deg, #351018 0%, #52121D 55%, #171312 100%);
+  }
+
+  .text-luxury-gradient {
+    background: linear-gradient(135deg, #52121D, #B08A45);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
