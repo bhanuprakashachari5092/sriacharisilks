@@ -13,6 +13,7 @@ import {
     setWhatsAppNumber
 } from '../lib/sheetsApi';
 import { useStore } from '../context/StoreContext';
+import { applySeo } from '../lib/seo';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Edit3, Plus, Search, Image as ImageIcon, X, CheckCircle, LogOut, Package, Sparkles, Users, Link2 } from 'lucide-react';
 
@@ -77,6 +78,12 @@ const AdminDashboard = () => {
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
+        applySeo({
+            title: 'Admin Dashboard — SRI ACHARI SILKS',
+            description: 'Sri Achari Silks Atelier Management',
+            path: '/admin/dashboard',
+            robots: 'noindex, nofollow'
+        });
         const isAdmin = sessionStorage.getItem('adminAuthenticated') === 'true';
         if (!isAdmin) {
             navigate('/admin/login');

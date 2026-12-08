@@ -4,6 +4,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react';
 import SareeCard from '../components/SareeCard';
 import { fetchCollections as fetchSheetsCollections, getCachedCollections } from '../lib/sheetsApi';
 import { productCategories } from '../data/products';
+import { applySeo } from '../lib/seo';
 
 const CategoryPage = () => {
     const { category } = useParams();
@@ -17,7 +18,29 @@ const CategoryPage = () => {
         const info = productCategories.find((c) => c.id === category);
         setCategoryInfo(info);
         const label = info ? info.name : category.replace('-', ' ');
-        document.title = `${label} Silk Sarees — SRI ACHARI SILKS`;
+        applySeo({
+            title: `${label} Silk Sarees — SRI ACHARI SILKS`,
+            description: info?.description || `Explore authentic handcrafted ${label} pure silk sarees at Sri Achari Silks.`,
+            path: `/collections/${category}`,
+            image: info?.image,
+            jsonLd: [
+                {
+                    '@context': 'https://schema.org',
+                    '@type': 'CollectionPage',
+                    name: `${label} Silk Sarees`,
+                    url: `https://www.sriacharisilks.live/collections/${category}`
+                },
+                {
+                    '@context': 'https://schema.org',
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.sriacharisilks.live/' },
+                        { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://www.sriacharisilks.live/collections' },
+                        { '@type': 'ListItem', position: 3, name: label, item: `https://www.sriacharisilks.live/collections/${category}` }
+                    ]
+                }
+            ]
+        });
 
         const fetchCategoryProducts = async () => {
             let dbCategoryName = category;

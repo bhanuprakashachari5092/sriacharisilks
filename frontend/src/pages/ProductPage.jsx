@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { fetchCollectionById, addBooking, getWhatsAppNumber } from '../lib/sheetsApi';
 import { useStore } from '../context/StoreContext';
+import { applySeo } from '../lib/seo';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ShoppingBag, ChevronLeft, ChevronRight, X, MapPin, Send, User, Phone, ShieldCheck } from 'lucide-react';
 
@@ -39,7 +40,48 @@ const ProductPage = () => {
 
     useEffect(() => {
         if (product?.name) {
-            document.title = `${product.name} — SRI ACHARI SILKS`;
+            const firstImg = product.image ? product.image.split(',')[0].trim() : undefined;
+            const catSlug = (product.category || 'collections').toLowerCase().replace(/\s+/g, '-');
+            applySeo({
+                title: `${product.name} — SRI ACHARI SILKS`,
+                description: product.description || `${product.name} — Handwoven pure silk saree from Sri Achari Silks.`,
+                path: `/product/${product.id}`,
+                image: firstImg,
+                type: 'product',
+                jsonLd: [
+                    {
+                        '@context': 'https://schema.org',
+                        '@type': 'Product',
+                        name: product.name,
+                        image: firstImg,
+                        description: product.description || 'Handwoven pure mulberry silk saree with authentic antique gold zari.',
+                        sku: product.sno ? `SAS-${product.sno}` : String(product.id),
+                        brand: {
+                            '@type': 'Brand',
+                            name: 'SRI ACHARI SILKS'
+                        },
+                        offers: {
+                            '@type': 'Offer',
+                            url: `https://www.sriacharisilks.live/product/${product.id}`,
+                            priceCurrency: 'INR',
+                            price: Number(product.cost || 0),
+                            availability:
+                                product.status === 'Sold'
+                                    ? 'https://schema.org/OutOfStock'
+                                    : 'https://schema.org/InStock'
+                        }
+                    },
+                    {
+                        '@context': 'https://schema.org',
+                        '@type': 'BreadcrumbList',
+                        itemListElement: [
+                            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.sriacharisilks.live/' },
+                            { '@type': 'ListItem', position: 2, name: product.category || 'Collections', item: `https://www.sriacharisilks.live/collections/${catSlug}` },
+                            { '@type': 'ListItem', position: 3, name: product.name, item: `https://www.sriacharisilks.live/product/${product.id}` }
+                        ]
+                    }
+                ]
+            });
         }
     }, [product]);
 

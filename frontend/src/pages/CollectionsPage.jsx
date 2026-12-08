@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sparkles, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import { productCategories } from '../data/products';
 import { useStore } from '../context/StoreContext';
+import { applySeo } from '../lib/seo';
 import SareeCard from '../components/SareeCard';
 
 const CollectionsPage = () => {
@@ -13,7 +14,28 @@ const CollectionsPage = () => {
     const [sortBy, setSortBy] = useState('newest');
 
     useEffect(() => {
-        document.title = 'Collections — SRI ACHARI SILKS | Pure Silk Sarees';
+        applySeo({
+            title: 'Collections — SRI ACHARI SILKS | Pure Mulberry Silk Sarees',
+            description:
+                'Browse curated Kanchipuram, Banarasi, Uppada, Designer, Soft Silk, and Bridal pure silk saree collections from Sri Achari Silks.',
+            path: '/collections',
+            jsonLd: [
+                {
+                    '@context': 'https://schema.org',
+                    '@type': 'CollectionPage',
+                    name: 'Sri Achari Silks Collections',
+                    url: 'https://www.sriacharisilks.live/collections'
+                },
+                {
+                    '@context': 'https://schema.org',
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.sriacharisilks.live/' },
+                        { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://www.sriacharisilks.live/collections' }
+                    ]
+                }
+            ]
+        });
     }, []);
 
     const weaveStats = useMemo(() => {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Lock, Shield, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { applySeo } from '../lib/seo';
 
 const AdminLogin = () => {
     const [passcode, setPasscode] = useState('');
@@ -14,6 +15,12 @@ const AdminLogin = () => {
 
     // Redirect if already authenticated
     React.useEffect(() => {
+        applySeo({
+            title: 'Admin Login — SRI ACHARI SILKS',
+            description: 'Sri Achari Silks Admin Portal',
+            path: '/admin/login',
+            robots: 'noindex, nofollow'
+        });
         const isAdmin = sessionStorage.getItem('adminAuthenticated') === 'true';
         if (isAdmin) {
             navigate('/admin/dashboard');

@@ -1,5 +1,6 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import CinematicScrollStory from '../components/CinematicScrollStory';
+import { applySeo } from '../lib/seo';
 
 const MagazineLookbook = lazy(() => import('../components/MagazineLookbook'));
 const DarkLuxuryStore = lazy(() => import('../components/DarkLuxuryStore'));
@@ -14,6 +15,15 @@ const SectionFallback = () => (
 );
 
 const Home = () => {
+    useEffect(() => {
+        applySeo({
+            title: 'SRI ACHARI SILKS — THE ART OF TIMELESS SILK | Luxury Silk Sarees',
+            description:
+                'Experience the timeless elegance of SRI ACHARI SILKS. Discover handcrafted Kanchipuram, Banarasi, Uppada, Bridal, and Designer pure mulberry silk sarees woven with authentic antique gold zari.',
+            path: '/'
+        });
+    }, []);
+
     return (
         <div className="home-page overflow-x-clip bg-charcoal">
             <CinematicScrollStory />
