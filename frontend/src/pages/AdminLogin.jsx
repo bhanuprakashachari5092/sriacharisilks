@@ -47,29 +47,26 @@ const AdminLogin = () => {
 
         // Front-end Firewall Strategy: Rate Limiting
         const hashedInput = await hashPasscode(passcode.trim());
-        const targetHash = "40048e0ada00502fd1ce3c6153ad52d60410159731fbabac4b48c498468c570c"; // SHA-256 for Bhanu@8979
+        const targetHash = "8a501cab6c0a5a7e98a86f51a6264d81cdb562f4e991069adfbe9e94a2752607"; // SHA-256 for 812523
 
-        // Simulate a slight network delay for a more premium "verification" feel
-        setTimeout(() => {
-            if (hashedInput === targetHash) {
-                setAttempts(0);
-                sessionStorage.setItem('adminAuthenticated', 'true');
-                sessionStorage.setItem('adminLoginTime', new Date().getTime().toString());
-                navigate('/admin/dashboard');
+        if (hashedInput === targetHash) {
+            setAttempts(0);
+            sessionStorage.setItem('adminAuthenticated', 'true');
+            sessionStorage.setItem('adminLoginTime', new Date().getTime().toString());
+            navigate('/admin/dashboard');
+        } else {
+            const newAttempts = attempts + 1;
+            setAttempts(newAttempts);
+
+            if (newAttempts >= 5) {
+                setIsLocked(true);
+                setError('FIREWALL: Maximum attempts reached. System locked.');
             } else {
-                const newAttempts = attempts + 1;
-                setAttempts(newAttempts);
-                
-                if (newAttempts >= 5) {
-                    setIsLocked(true);
-                    setError('FIREWALL: Maximum attempts reached. System locked.');
-                } else {
-                    setError(`Authentication failed. ${5 - newAttempts} attempts remaining.`);
-                }
-                
-                setIsLoading(false);
+                setError(`Authentication failed. ${5 - newAttempts} attempts remaining.`);
             }
-        }, 1200);
+
+            setIsLoading(false);
+        }
     };
 
     return (

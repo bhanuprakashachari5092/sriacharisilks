@@ -1,4 +1,5 @@
 const LOCAL_COLLECTIONS_KEY = 'sri_achari_local_collections';
+const COLLECTIONS_CACHE_KEY = 'sri_achari_collections_cache';
 const LOCAL_BOOKINGS_KEY = 'sri_achari_local_bookings';
 const SHEETS_URL_KEY = 'sri_achari_sheets_url';
 const DEFAULT_SHEETS_WEBAPP_URL =
@@ -70,6 +71,11 @@ async function postToSheets(webAppUrl, body) {
     return json;
 }
 
+export const getCachedCollections = () => {
+    const cached = readLocal(COLLECTIONS_CACHE_KEY);
+    return Array.isArray(cached) ? cached.filter((item) => item.status === 'Live') : [];
+};
+
 export async function fetchCollections({ includeDrafts = false } = {}) {
     const webAppUrl = getSheetsWebAppUrl();
     if (webAppUrl) {
@@ -80,6 +86,7 @@ export async function fetchCollections({ includeDrafts = false } = {}) {
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Error loading collections');
         const items = json.data || [];
+        writeLocal(COLLECTIONS_CACHE_KEY, items);
         return includeDrafts ? items : items.filter((item) => item.status === 'Live');
     }
 

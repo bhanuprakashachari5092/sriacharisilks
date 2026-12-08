@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { fetchCollections as fetchSheetsCollections } from '../lib/sheetsApi';
+import { fetchCollections as fetchSheetsCollections, getCachedCollections } from '../lib/sheetsApi';
 
 const StoreContext = createContext(null);
 
@@ -31,8 +31,9 @@ export const inferProductColor = (product) => {
 };
 
 export const StoreProvider = ({ children }) => {
-    const [products, setProducts] = useState([]);
-    const [loadingProducts, setLoadingProducts] = useState(true);
+    const initialCached = getCachedCollections();
+    const [products, setProducts] = useState(initialCached);
+    const [loadingProducts, setLoadingProducts] = useState(initialCached.length === 0);
     const [productsError, setProductsError] = useState(null);
 
     const [wishlist, setWishlist] = useState(() => {
