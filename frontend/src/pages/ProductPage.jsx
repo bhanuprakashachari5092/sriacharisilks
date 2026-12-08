@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { fetchCollectionById, addBooking } from '../lib/sheetsApi';
+import { useStore } from '../context/StoreContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ShoppingBag, ChevronLeft, ChevronRight, Check, X, MapPin, Send } from 'lucide-react';
 
 const ProductPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { addToCart } = useStore();
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -72,10 +74,7 @@ const ProductPage = () => {
     };
 
     const handleBuyNow = () => {
-        setIsAdded(true);
-        setTimeout(() => {
-            setIsAddressModalOpen(true);
-        }, 1500);
+        setIsAddressModalOpen(true);
     };
 
     const handleWhatsAppSubmit = async () => {
@@ -133,6 +132,7 @@ const ProductPage = () => {
                                 <motion.img
                                     key={currentImageIndex}
                                     src={images[currentImageIndex].url}
+                                    referrerPolicy="no-referrer"
                                     initial={{ opacity: 0, scale: 1.05 }}
                                     animate={{ opacity: 1, scale: images[currentImageIndex].zoom ? 1.3 : 1 }}
                                     exit={{ opacity: 0 }}
@@ -186,6 +186,7 @@ const ProductPage = () => {
                                     <img 
                                         src={img.url} 
                                         alt={img.alt} 
+                                        referrerPolicy="no-referrer"
                                         className="w-full h-full object-cover"
                                         style={{ 
                                             filter: img.filter,
@@ -247,42 +248,25 @@ const ProductPage = () => {
                                 </ul>
                             </div>
 
-                            <div className="pt-10 space-y-4">
-                                <div className="flex justify-center w-full mt-6">
-                                    {isAdded ? (
-                                        <div className="relative flex justify-center items-center outline-none -my-6">
-                                            <div className="w-[220px] h-[220px] transition-transform duration-500 scale-110 mix-blend-multiply" style={{ pointerEvents: 'none' }}>
-                                                <dotlottie-wc 
-                                                    src="https://lottie.host/b8b6ce6c-134c-4866-bff0-3caae77e4f26/WMzRIReE1c.lottie" 
-                                                    autoplay 
-                                                    loop
-                                                    background="transparent"
-                                                    style={{ width: '100%', height: '100%', backgroundColor: 'transparent', pointerEvents: 'none' }}
-                                                ></dotlottie-wc>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <button 
-                                            onClick={handleBuyNow}
-                                            className="relative flex justify-center items-center group outline-none -my-6"
-                                        >
-                                            <div className="w-[220px] h-[220px] transition-transform duration-500 group-hover:scale-110 mix-blend-multiply" style={{ pointerEvents: 'none' }}>
-                                                <dotlottie-wc 
-                                                    src="https://lottie.host/873767ac-4a47-4bde-8010-9217da1ae115/oLljHHlrXn.lottie" 
-                                                    autoplay 
-                                                    loop
-                                                    background="transparent"
-                                                    style={{ width: '100%', height: '100%', backgroundColor: 'transparent', pointerEvents: 'none' }}
-                                                ></dotlottie-wc>
-                                            </div>
-                                            <span className="absolute z-10 text-white font-bold tracking-[0.4em] uppercase text-xs drop-shadow-md group-hover:text-gold transition-colors">
-                                                Buy Now
-                                            </span>
-                                        </button>
-                                    )}
+                            <div className="pt-8 space-y-4">
+                                <div className="flex flex-col sm:flex-row gap-3 w-full">
+                                    <button
+                                        onClick={handleBuyNow}
+                                        className="flex-1 py-4 px-8 bg-maroon hover:bg-maroon-dark text-white rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer"
+                                    >
+                                        <Send size={15} />
+                                        <span>Buy Now</span>
+                                    </button>
+                                    <button
+                                        onClick={() => addToCart(product)}
+                                        className="flex-1 py-4 px-8 border-2 border-maroon text-maroon hover:bg-maroon hover:text-white rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer"
+                                    >
+                                        <ShoppingBag size={15} />
+                                        <span>Add to Cart</span>
+                                    </button>
                                 </div>
                                 
-                                <p className="text-center text-[9px] uppercase tracking-widest font-bold text-dark/40 pt-2">
+                                <p className="text-center text-[10px] uppercase tracking-widest font-bold text-dark/50 pt-1">
                                     Complimentary express shipping on this order
                                 </p>
                             </div>
@@ -302,8 +286,11 @@ const ProductPage = () => {
                             className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative"
                         >
                             <button 
-                                onClick={() => setIsAddressModalOpen(false)}
-                                className="absolute top-4 right-4 p-2 text-dark/40 hover:text-dark hover:bg-cream rounded-full transition-colors"
+                                onClick={() => {
+                                    setIsAddressModalOpen(false);
+                                    setIsAdded(false);
+                                }}
+                                className="absolute top-4 right-4 p-2 text-dark/40 hover:text-dark hover:bg-cream rounded-full transition-colors cursor-pointer"
                             >
                                 <X size={20} />
                             </button>
