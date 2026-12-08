@@ -16,6 +16,8 @@ const CategoryPage = () => {
     useEffect(() => {
         const info = productCategories.find((c) => c.id === category);
         setCategoryInfo(info);
+        const label = info ? info.name : category.replace('-', ' ');
+        document.title = `${label} Silk Sarees — SRI ACHARI SILKS`;
 
         const fetchCategoryProducts = async () => {
             let dbCategoryName = category;

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
 
-Sitemap: https://srianjanadrisilks.com/sitemap.xml
+Sitemap: https://www.sriacharisilks.live/sitemap.xml

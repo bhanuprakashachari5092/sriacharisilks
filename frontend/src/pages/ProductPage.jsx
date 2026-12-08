@@ -37,6 +37,12 @@ const ProductPage = () => {
         window.scrollTo(0, 0);
     }, [id]);
 
+    useEffect(() => {
+        if (product?.name) {
+            document.title = `${product.name} — SRI ACHARI SILKS`;
+        }
+    }, [product]);
+
     if (loading) {
         return (
             <div className="min-h-screen bg-[#120E0D] pt-28 pb-24 flex items-center justify-center">

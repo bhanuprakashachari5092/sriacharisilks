@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
@@ -11,6 +11,10 @@ const CollectionsPage = () => {
     const { products, loadingProducts } = useStore();
     const [selectedWeave, setSelectedWeave] = useState('All');
     const [sortBy, setSortBy] = useState('newest');
+
+    useEffect(() => {
+        document.title = 'Collections — SRI ACHARI SILKS | Pure Silk Sarees';
+    }, []);
 
     const weaveStats = useMemo(() => {
         const stats = {};
