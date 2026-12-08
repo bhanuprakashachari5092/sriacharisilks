@@ -60,16 +60,16 @@ const CinematicScrollStory = () => {
             />
 
             {/* Foreground Luxury Content */}
-            <div className="relative z-10 lux-container w-full py-24 md:py-32 flex flex-col justify-between min-h-[92svh]">
-                <div className="my-auto max-w-2xl space-y-6">
+            <div className="relative z-10 lux-container w-full py-16 sm:py-24 md:py-32 flex flex-col justify-between min-h-[85svh] md:min-h-[92svh]">
+                <div className="my-auto max-w-2xl space-y-5 sm:space-y-6">
                     <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#D8BE86]/45 bg-charcoal/50 backdrop-blur-md">
                         <Sparkles size={13} className="text-[#D8BE86]" />
-                        <span className="text-[10px] tracking-[0.38em] font-bold text-[#D8BE86] uppercase">
+                        <span className="text-[9px] sm:text-[10px] tracking-[0.3em] sm:tracking-[0.38em] font-bold text-[#D8BE86] uppercase">
                             The Art of Timeless Silk
                         </span>
                     </div>
 
-                    <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-heading font-bold uppercase tracking-wide text-ivory leading-[0.95] drop-shadow-lg">
+                    <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-heading font-bold uppercase tracking-wide text-ivory leading-[0.95] drop-shadow-lg">
                         SRI ACHARI <br />
                         <span className="text-[#D8BE86] italic font-light">SILKS</span>
                     </h1>

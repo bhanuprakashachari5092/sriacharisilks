@@ -364,9 +364,31 @@ const DarkLuxuryStore = () => {
                                                     <span className="text-sm font-bold text-ivory/90">
                                                         ₹ {Number(product.cost || 0).toLocaleString('en-IN')}
                                                     </span>
-                                                    <span className="text-[10px] uppercase tracking-widest text-gold/80">
+                                                    <span className="hidden lg:inline text-[10px] uppercase tracking-widest text-gold/80">
                                                         {isSelected ? 'Selected' : 'Preview →'}
                                                     </span>
+                                                </div>
+
+                                                {/* Mobile Direct Action Row */}
+                                                <div className="grid grid-cols-2 gap-2 pt-2.5 lg:hidden">
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            navigate(`/product/${product.id}`);
+                                                        }}
+                                                        className="py-2 px-3 rounded-lg glass-pill text-[10px] font-bold uppercase tracking-wider text-ivory hover:text-[#D8BE86] text-center cursor-pointer"
+                                                    >
+                                                        Details
+                                                    </button>
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            addToCart(product);
+                                                        }}
+                                                        className="py-2 px-3 rounded-lg bg-[#D8BE86] text-charcoal text-[10px] font-bold uppercase tracking-wider text-center cursor-pointer"
+                                                    >
+                                                        Add to Bag
+                                                    </button>
                                                 </div>
                                             </div>
                                         </motion.div>

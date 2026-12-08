@@ -254,10 +254,10 @@ const MagazineLookbook = () => {
                             <div className="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-black/15 via-black/30 to-black/15 pointer-events-none z-20" />
 
                             {/* LEFT PAGE: Full Saree Editorial Photography */}
-                            <div className="relative p-6 sm:p-10 flex flex-col justify-between bg-[#F6F0E7] border-b md:border-b-0 md:border-r border-charcoal/10">
-                                <div className="flex items-center justify-between text-[10px] tracking-[0.35em] uppercase font-bold text-maroon/70 mb-4">
-                                    <span>Sri Achari Silks • Issue {spread.pageNumber}</span>
-                                    <span>{spread.subtitle}</span>
+                            <div className="relative p-5 sm:p-8 md:p-10 flex flex-col justify-between bg-[#F6F0E7] border-b md:border-b-0 md:border-r border-charcoal/10">
+                                <div className="flex items-center justify-between gap-2 text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.35em] uppercase font-bold text-maroon/70 mb-4">
+                                    <span className="truncate">Sri Achari Silks • Issue {spread.pageNumber}</span>
+                                    <span className="truncate text-right">{spread.subtitle}</span>
                                 </div>
 
                                 <div
@@ -266,7 +266,7 @@ const MagazineLookbook = () => {
                                             navigate(`/product/${spread.primaryProduct.id}`);
                                         }
                                     }}
-                                    className={`relative aspect-[3/4] rounded-xl overflow-hidden shadow-lg border border-gold/30 group ${
+                                    className={`relative aspect-[4/5] md:aspect-[3/4] rounded-xl overflow-hidden shadow-lg border border-gold/30 group ${
                                         spread.primaryProduct ? 'cursor-pointer' : ''
                                     }`}
                                 >
@@ -303,7 +303,7 @@ const MagazineLookbook = () => {
                             </div>
 
                             {/* RIGHT PAGE: Border/Pallu Close-Up + Matching Blouse & Accessories */}
-                            <div className="relative p-6 sm:p-10 flex flex-col justify-between bg-[#EFE6D8]">
+                            <div className="relative p-5 sm:p-8 md:p-10 flex flex-col justify-between bg-[#EFE6D8]">
                                 <div>
                                     <div className="flex items-center justify-between text-[10px] tracking-[0.35em] uppercase font-bold text-maroon/70 mb-4">
                                         <span>Craft & Pairing Notes</span>
