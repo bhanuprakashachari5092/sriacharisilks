@@ -1,6 +1,8 @@
 const LOCAL_COLLECTIONS_KEY = 'sri_achari_local_collections';
 const LOCAL_BOOKINGS_KEY = 'sri_achari_local_bookings';
 const SHEETS_URL_KEY = 'sri_achari_sheets_url';
+const DEFAULT_SHEETS_WEBAPP_URL =
+    'https://script.google.com/macros/s/AKfycbyX2ncIW-RjSEBUUQDvDUxFShoWWbHougyHjr0tFz3E38fX8e0bnTUpya-P0mXW-iCK7A/exec';
 
 export const getSheetsWebAppUrl = () => {
     const envUrl = import.meta.env.VITE_GSHEETS_WEBAPP_URL;
@@ -8,10 +10,12 @@ export const getSheetsWebAppUrl = () => {
         return envUrl.trim();
     }
     try {
-        return (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
+        const saved = (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
+        if (saved) return saved;
     } catch {
-        return '';
+        // ignore storage errors
     }
+    return DEFAULT_SHEETS_WEBAPP_URL;
 };
 
 export const setSheetsWebAppUrl = (url) => {
