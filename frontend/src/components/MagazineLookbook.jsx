@@ -85,31 +85,51 @@ const MagazineLookbook = () => {
     const [isAutoPlaying, setIsAutoPlaying] = useState(true);
     const [isHovered, setIsHovered] = useState(false);
 
-    // Match real Supabase products to each spread without fabricating any fake prices or IDs
+    // Build spreads dynamically from real-time Google Sheets products when available
     const spreadsWithProducts = useMemo(() => {
-        return LOOKBOOK_SPREADS.map((spread) => {
-            const matched = products.filter((p) => {
-                const hay = `${p.name || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase();
-                return spread.matchTerms.some((term) => hay.includes(term));
+        if (products && products.length > 0) {
+            return products.map((product, idx) => {
+                const imgs = getProductImages(product);
+                const template = LOOKBOOK_SPREADS[idx % LOOKBOOK_SPREADS.length];
+                const mainPhoto = imgs[0] || template.fallbackImage;
+                const detailPhoto = imgs[1] || imgs[0] || template.detailImage;
+
+                return {
+                    id: `live-${product.id || idx}`,
+                    pageNumber: String(idx + 1).padStart(2, '0'),
+                    title: product.name || template.title,
+                    subtitle: `${product.category || 'Pure Silk'}${product.sno ? ` • S.No ${product.sno}` : ''}`,
+                    primaryProduct: product,
+                    secondaryProduct: null,
+                    mainPhoto,
+                    detailPhoto,
+                    borderNote: product.description || template.borderNote,
+                    palluNote: template.palluNote,
+                    blousePairing: template.blousePairing,
+                    accessoriesNote: template.accessoriesNote
+                };
             });
-            const primaryProduct = matched[0] || null;
-            const secondaryProduct = matched[1] || null;
+        }
 
-            const primaryImgs = getProductImages(primaryProduct);
-            const secondaryImgs = getProductImages(secondaryProduct);
-
-            return {
-                ...spread,
-                primaryProduct,
-                secondaryProduct,
-                mainPhoto: spread.fallbackImage,
-                detailPhoto: primaryImgs[0] || secondaryImgs[0] || spread.detailImage
-            };
-        });
+        return LOOKBOOK_SPREADS.map((spread) => ({
+            ...spread,
+            primaryProduct: null,
+            secondaryProduct: null,
+            mainPhoto: spread.fallbackImage,
+            detailPhoto: spread.detailImage
+        }));
     }, [products]);
 
+    const safePage = Math.min(currentPage, Math.max(0, spreadsWithProducts.length - 1));
+
     useEffect(() => {
-        if (!isAutoPlaying || isHovered) return;
+        if (currentPage !== safePage) {
+            setCurrentPage(safePage);
+        }
+    }, [currentPage, safePage]);
+
+    useEffect(() => {
+        if (!isAutoPlaying || isHovered || spreadsWithProducts.length <= 1) return;
         const timer = setInterval(() => {
             setDirection(1);
             setCurrentPage((prev) => (prev + 1) % spreadsWithProducts.length);
@@ -127,7 +147,7 @@ const MagazineLookbook = () => {
         setCurrentPage((prev) => (prev - 1 + spreadsWithProducts.length) % spreadsWithProducts.length);
     };
 
-    const spread = spreadsWithProducts[currentPage];
+    const spread = spreadsWithProducts[safePage];
 
     const pageFlipVariants = {
         enter: (dir) => ({
@@ -255,6 +275,7 @@ const MagazineLookbook = () => {
                                         alt={spread.primaryProduct?.name || spread.title}
                                         loading="lazy"
                                         decoding="async"
+                                        referrerPolicy="no-referrer"
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent" />
@@ -286,7 +307,7 @@ const MagazineLookbook = () => {
                                 <div>
                                     <div className="flex items-center justify-between text-[10px] tracking-[0.35em] uppercase font-bold text-maroon/70 mb-4">
                                         <span>Craft & Pairing Notes</span>
-                                        <span>Page {spread.pageNumber} / 05</span>
+                                        <span>Page {spread.pageNumber} / {String(spreadsWithProducts.length).padStart(2, '0')}</span>
                                     </div>
 
                                     <h3 className="font-heading text-3xl sm:text-4xl text-maroon font-bold uppercase tracking-wide mb-2">
@@ -311,6 +332,7 @@ const MagazineLookbook = () => {
                                                 alt="Border and pallu close-up"
                                                 loading="lazy"
                                                 decoding="async"
+                                                referrerPolicy="no-referrer"
                                                 className="w-full h-full object-cover scale-110 group-hover:scale-125 transition-transform duration-700"
                                             />
                                         </div>
