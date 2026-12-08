@@ -297,12 +297,10 @@ const DarkLuxuryStore = () => {
                                     const wishlisted = isWishlisted(product.id);
 
                                     return (
-                                        <motion.div
+                                        <div
                                             key={product.id}
-                                            layout
-                                            whileHover={{ y: -4 }}
                                             onClick={() => setSelectedProduct(product)}
-                                            className={`group rounded-2xl overflow-hidden glass-card transition-all duration-300 cursor-pointer ${
+                                            className={`group rounded-2xl overflow-hidden glass-card transition-all duration-300 hover:-translate-y-1 cursor-pointer ${
                                                 isSelected
                                                     ? 'border-[#D8BE86] shadow-[0_0_28px_rgba(216,190,134,0.25)]'
                                                     : 'hover:border-[#D8BE86]/55'
@@ -406,7 +404,7 @@ const DarkLuxuryStore = () => {
                                                     </button>
                                                 </div>
                                             </div>
-                                        </motion.div>
+                                        </div>
                                     );
                                 })}
                             </div>

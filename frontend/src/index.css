@@ -43,11 +43,14 @@
 
 /* 🧶 Global Boutique Base Styles */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   * {
     cursor: default;
     user-select: none;
     -webkit-user-select: none;
-    scroll-behavior: smooth;
   }
 
   a, button, [role="button"] {
@@ -203,11 +206,11 @@
   }
 
   .glass-card {
-    background: rgba(255, 255, 255, 0.035);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(216, 190, 134, 0.18);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.32);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   }
 
   .glass-pill {
