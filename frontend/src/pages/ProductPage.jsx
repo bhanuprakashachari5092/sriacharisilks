@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { fetchCollectionById, addBooking } from '../lib/sheetsApi';
 import { useStore } from '../context/StoreContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ShoppingBag, ChevronLeft, ChevronRight, Check, X, MapPin, Send } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, ChevronLeft, ChevronRight, X, MapPin, Send, User, Phone, ShieldCheck } from 'lucide-react';
 
 const ProductPage = () => {
     const { id } = useParams();
@@ -17,6 +17,8 @@ const ProductPage = () => {
     const [customerName, setCustomerName] = useState('');
     const [customerPhone, setCustomerPhone] = useState('');
     const [addressDetails, setAddressDetails] = useState('');
+    const [formError, setFormError] = useState('');
+    const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -77,12 +79,16 @@ const ProductPage = () => {
         setIsAddressModalOpen(true);
     };
 
-    const handleWhatsAppSubmit = async () => {
+    const handleWhatsAppSubmit = async (e) => {
+        if (e) e.preventDefault();
+        setFormError('');
+
         if (!customerName.trim() || !customerPhone.trim() || !addressDetails.trim()) {
-            alert("Please enter your name, phone number, and complete delivery address.");
+            setFormError("Please enter your full name, WhatsApp/mobile number, and delivery address.");
             return;
         }
 
+        setIsSubmittingOrder(true);
         const firstImage = imageUrls[0] || '';
         try {
             await addBooking({
@@ -99,6 +105,8 @@ const ProductPage = () => {
             });
         } catch (err) {
             console.error('Failed to log booking to Google Sheets:', err);
+        } finally {
+            setIsSubmittingOrder(false);
         }
 
         const rawMessage = `*Hello Sri Achari Silks*,\n\nI want to order this beautiful saree:\n\n*Customer:* ${customerName.trim()}\n*Phone:* ${customerPhone.trim()}\n*Product Name:* ${product.name}\n*S.No:* ${product.sno}\n*Price:* ₹${Number(product.cost).toLocaleString('en-IN')}\n*Image Link:* ${firstImage}\n\n*My Delivery Address & Pincode:*\n${addressDetails}`;
@@ -111,6 +119,7 @@ const ProductPage = () => {
         setCustomerName('');
         setCustomerPhone('');
         setAddressDetails('');
+        setFormError('');
     };
 
     return (
@@ -275,69 +284,137 @@ const ProductPage = () => {
                 </div>
             </div>
 
-            {/* Address WhatsApp Modal */}
+            {/* Luxury Delivery Details Modal */}
             <AnimatePresence>
                 {isAddressModalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark/60 backdrop-blur-sm p-4">
-                        <motion.div 
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => {
+                            setIsAddressModalOpen(false);
+                            setFormError('');
+                        }}
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/85 backdrop-blur-md p-4"
+                    >
+                        <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative"
+                            transition={{ duration: 0.28, ease: 'easeOut' }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="bg-[#1A1413] text-ivory border border-gold/35 rounded-2xl max-w-lg w-full shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden relative"
                         >
-                            <button 
-                                onClick={() => {
-                                    setIsAddressModalOpen(false);
-                                    setIsAdded(false);
-                                }}
-                                className="absolute top-4 right-4 p-2 text-dark/40 hover:text-dark hover:bg-cream rounded-full transition-colors cursor-pointer"
-                            >
-                                <X size={20} />
-                            </button>
-                            
-                            <div className="text-center mb-6">
-                                <div className="w-12 h-12 bg-cream rounded-full flex items-center justify-center mx-auto mb-4 text-gold">
-                                    <MapPin size={24} />
+                            {/* Top Header */}
+                            <div className="px-6 py-5 bg-gradient-to-r from-[#351018] via-[#52121D] to-[#351018] border-b border-gold/25 flex items-center justify-between">
+                                <div>
+                                    <span className="text-[9px] font-bold uppercase tracking-[0.35em] text-[#D8BE86] block">
+                                        Sri Achari Silks Concierge
+                                    </span>
+                                    <h3 className="font-heading text-2xl text-ivory tracking-wide mt-0.5">
+                                        Delivery Details
+                                    </h3>
                                 </div>
-                                <h3 className="font-heading text-2xl text-dark mb-2">Delivery Details</h3>
-                                <p className="text-xs text-dark/60 font-medium leading-relaxed">
-                                    Enter your full address with pincode to place this order directly via WhatsApp.
-                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setIsAddressModalOpen(false);
+                                        setFormError('');
+                                    }}
+                                    className="w-9 h-9 rounded-full bg-charcoal/60 border border-gold/25 text-ivory/80 hover:text-gold flex items-center justify-center transition-colors cursor-pointer"
+                                    aria-label="Close delivery modal"
+                                >
+                                    <X size={18} />
+                                </button>
                             </div>
 
-                            <div className="space-y-3 mb-6">
-                                <input
-                                    type="text"
-                                    value={customerName}
-                                    onChange={(e) => setCustomerName(e.target.value)}
-                                    placeholder="Your Full Name"
-                                    className="w-full p-3.5 bg-cream/50 border border-gold/20 rounded-xl focus:border-maroon outline-none transition-all text-sm"
-                                />
-                                <input
-                                    type="tel"
-                                    value={customerPhone}
-                                    onChange={(e) => setCustomerPhone(e.target.value)}
-                                    placeholder="WhatsApp / Mobile Number"
-                                    className="w-full p-3.5 bg-cream/50 border border-gold/20 rounded-xl focus:border-maroon outline-none transition-all text-sm"
-                                />
-                                <textarea 
-                                    value={addressDetails}
-                                    onChange={(e) => setAddressDetails(e.target.value)}
-                                    placeholder="E.g. Door No, Street, Landmark, City, State, Pincode"
-                                    rows="3"
-                                    className="w-full p-3.5 bg-cream/50 border border-gold/20 rounded-xl focus:border-maroon outline-none transition-all text-sm resize-none"
-                                ></textarea>
-                            </div>
+                            <form onSubmit={handleWhatsAppSubmit} className="p-6 space-y-5">
+                                {/* Selected Saree Summary Strip */}
+                                <div className="flex items-center gap-4 p-3.5 rounded-xl bg-charcoal/80 border border-gold/20">
+                                    <img
+                                        src={imageUrls[0] || '/images/hero_saree_1773046351760.png'}
+                                        alt={product.name}
+                                        referrerPolicy="no-referrer"
+                                        className="w-14 h-16 object-cover rounded-lg border border-gold/25 shrink-0"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <span className="text-[9px] uppercase tracking-[0.25em] text-gold font-bold block">
+                                            {product.category || 'Heritage Silk'} {product.sno ? `• S.No ${product.sno}` : ''}
+                                        </span>
+                                        <p className="font-heading text-lg text-ivory truncate">{product.name}</p>
+                                        <p className="text-sm font-bold text-[#D8BE86]">
+                                            ₹ {Number(product.cost || 0).toLocaleString('en-IN')}
+                                        </p>
+                                    </div>
+                                </div>
 
-                            <button 
-                                onClick={handleWhatsAppSubmit}
-                                className="w-full py-4 rounded-full bg-[#25D366] hover:bg-[#128C7E] text-white flex items-center justify-center gap-3 font-bold uppercase tracking-widest text-[11px] transition-all duration-300 shadow-xl shadow-[#25D366]/20"
-                            >
-                                <Send size={16} />
-                                Order via WhatsApp
-                            </button>
+                                {formError && (
+                                    <div className="px-4 py-2.5 rounded-lg bg-red-950/60 border border-red-400/40 text-red-200 text-xs">
+                                        {formError}
+                                    </div>
+                                )}
+
+                                {/* Inputs */}
+                                <div className="space-y-4">
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold flex items-center gap-2">
+                                            <User size={12} />
+                                            Full Name
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customerName}
+                                            onChange={(e) => setCustomerName(e.target.value)}
+                                            placeholder="Enter your full name"
+                                            className="w-full px-4 py-3 bg-charcoal/70 border border-gold/25 rounded-xl text-sm text-ivory placeholder:text-ivory/35 focus:border-gold outline-none transition-colors"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold flex items-center gap-2">
+                                            <Phone size={12} />
+                                            WhatsApp / Mobile Number
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            value={customerPhone}
+                                            onChange={(e) => setCustomerPhone(e.target.value)}
+                                            placeholder="+91 98765 43210"
+                                            className="w-full px-4 py-3 bg-charcoal/70 border border-gold/25 rounded-xl text-sm text-ivory placeholder:text-ivory/35 focus:border-gold outline-none transition-colors"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold flex items-center gap-2">
+                                            <MapPin size={12} />
+                                            Delivery Address & Pincode
+                                        </label>
+                                        <textarea
+                                            value={addressDetails}
+                                            onChange={(e) => setAddressDetails(e.target.value)}
+                                            placeholder="Door No, Street, Landmark, City, State, Pincode"
+                                            rows="3"
+                                            className="w-full px-4 py-3 bg-charcoal/70 border border-gold/25 rounded-xl text-sm text-ivory placeholder:text-ivory/35 focus:border-gold outline-none transition-colors resize-none"
+                                        />
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={isSubmittingOrder}
+                                    className="w-full py-4 rounded-xl bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:opacity-95 disabled:opacity-60 text-white flex items-center justify-center gap-3 font-bold uppercase tracking-[0.22em] text-xs transition-all shadow-xl cursor-pointer"
+                                >
+                                    <Send size={15} />
+                                    <span>{isSubmittingOrder ? 'Confirming Order...' : 'Confirm & Order via WhatsApp'}</span>
+                                </button>
+
+                                <div className="flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest text-ivory/50 pt-1">
+                                    <ShieldCheck size={13} className="text-gold" />
+                                    <span>Complimentary Insured Express Shipping</span>
+                                </div>
+                            </form>
                         </motion.div>
-                    </div>
+                    </motion.div>
                 )}
             </AnimatePresence>
         </div>
