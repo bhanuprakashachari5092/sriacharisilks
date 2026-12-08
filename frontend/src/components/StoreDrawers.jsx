@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Search, Heart, ShoppingBag, Trash2, Plus, Minus, Send, Sparkles, ArrowRight } from 'lucide-react';
+import { X, Search, Heart, ShoppingBag, Trash2, Plus, Minus, Send, Sparkles, ArrowRight, User, Phone, MapPin, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, getProductImages } from '../context/StoreContext';
 import { addBooking } from '../lib/sheetsApi';
@@ -29,6 +29,8 @@ const StoreDrawers = () => {
     const [customerName, setCustomerName] = useState('');
     const [customerPhone, setCustomerPhone] = useState('');
     const [addressDetails, setAddressDetails] = useState('');
+    const [checkoutError, setCheckoutError] = useState('');
+    const [isSubmittingCart, setIsSubmittingCart] = useState(false);
     const [showCheckoutForm, setShowCheckoutForm] = useState(false);
 
     const searchResults = useMemo(() => {
@@ -40,14 +42,17 @@ const StoreDrawers = () => {
         });
     }, [products, searchQuery]);
 
-    const handleWhatsAppCheckout = async () => {
+    const handleWhatsAppCheckout = async (e) => {
+        if (e) e.preventDefault();
+        setCheckoutError('');
+
         if (!customerName.trim() || !customerPhone.trim() || !addressDetails.trim()) {
-            alert('Please enter your name, phone number, and delivery address.');
+            setCheckoutError('Please enter your full name, WhatsApp/mobile number, and delivery address.');
             return;
         }
         if (cart.length === 0) return;
 
-        // Log each booked item to Google Sheets (Bookings tab)
+        setIsSubmittingCart(true);
         try {
             await Promise.all(
                 cart.map((item) => {
@@ -72,6 +77,8 @@ const StoreDrawers = () => {
             );
         } catch (err) {
             console.error('Error logging cart booking:', err);
+        } finally {
+            setIsSubmittingCart(false);
         }
 
         const lines = cart.map((item, idx) => {
@@ -90,7 +97,10 @@ const StoreDrawers = () => {
         setCustomerName('');
         setCustomerPhone('');
         setAddressDetails('');
+        setCheckoutError('');
     };
+
+    const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
 
     return (
         <>
@@ -101,18 +111,18 @@ const StoreDrawers = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[70] bg-charcoal/85 backdrop-blur-md flex items-start justify-center pt-24 px-4"
+                        className="fixed inset-0 z-[70] bg-charcoal/80 backdrop-blur-md flex items-start justify-center pt-24 px-4"
                         onClick={() => setIsSearchOpen(false)}
                     >
                         <motion.div
-                            initial={{ opacity: 0, y: -20, scale: 0.98 }}
+                            initial={{ opacity: 0, y: -18, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -20, scale: 0.98 }}
+                            exit={{ opacity: 0, y: -18, scale: 0.98 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-full max-w-2xl bg-[#1F1817] border border-gold/25 rounded-2xl shadow-2xl overflow-hidden text-ivory"
+                            className="w-full max-w-2xl glass-panel rounded-2xl overflow-hidden text-ivory"
                         >
-                            <div className="flex items-center gap-4 px-6 py-5 border-b border-gold/15">
-                                <Search size={20} className="text-gold shrink-0" />
+                            <div className="flex items-center gap-4 px-6 py-5 border-b border-[#D8BE86]/20 bg-gradient-to-r from-[#351018]/60 to-transparent">
+                                <Search size={18} className="text-[#D8BE86] shrink-0" />
                                 <input
                                     type="text"
                                     autoFocus
@@ -123,16 +133,16 @@ const StoreDrawers = () => {
                                 />
                                 <button
                                     onClick={() => setIsSearchOpen(false)}
-                                    className="p-2 text-ivory/60 hover:text-gold transition-colors"
+                                    className="glass-pill p-2 rounded-full text-ivory/70 hover:text-[#D8BE86] transition-colors cursor-pointer"
                                     aria-label="Close search"
                                 >
-                                    <X size={20} />
+                                    <X size={16} />
                                 </button>
                             </div>
 
                             <div className="max-h-[60vh] overflow-y-auto p-4 space-y-2">
                                 {searchResults.length === 0 ? (
-                                    <p className="text-center py-12 text-sm text-ivory/50">
+                                    <p className="text-center py-12 text-sm text-ivory/50 font-body">
                                         No sarees matched "{searchQuery}".
                                     </p>
                                 ) : (
@@ -145,25 +155,26 @@ const StoreDrawers = () => {
                                                     setIsSearchOpen(false);
                                                     navigate(`/product/${p.id}`);
                                                 }}
-                                                className="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-burgundy/50 border border-transparent hover:border-gold/20 transition-all text-left group"
+                                                className="w-full flex items-center gap-4 p-3 rounded-xl glass-card hover:border-[#D8BE86]/50 transition-all text-left group cursor-pointer"
                                             >
                                                 <img
                                                     src={thumb}
                                                     alt={p.name}
-                                                    className="w-14 h-16 object-cover rounded-lg border border-gold/20 shrink-0"
+                                                    referrerPolicy="no-referrer"
+                                                    className="w-14 h-16 object-cover rounded-lg border border-[#D8BE86]/25 shrink-0"
                                                 />
                                                 <div className="flex-1 min-w-0">
-                                                    <span className="text-[10px] uppercase tracking-[0.25em] text-gold font-bold block">
+                                                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#D8BE86] font-bold block">
                                                         {p.category || 'Exclusive'}
                                                     </span>
-                                                    <h4 className="font-heading text-lg text-ivory group-hover:text-gold truncate transition-colors">
+                                                    <h4 className="font-heading text-lg text-ivory group-hover:text-[#D8BE86] truncate transition-colors">
                                                         {p.name}
                                                     </h4>
-                                                    <span className="text-xs text-ivory/70">
+                                                    <span className="text-xs text-ivory/75 font-body">
                                                         ₹ {Number(p.cost || 0).toLocaleString('en-IN')}
                                                     </span>
                                                 </div>
-                                                <ArrowRight size={16} className="text-gold opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                <ArrowRight size={16} className="text-[#D8BE86] opacity-0 group-hover:opacity-100 transition-opacity" />
                                             </button>
                                         );
                                     })
@@ -181,7 +192,7 @@ const StoreDrawers = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[70] bg-charcoal/80 backdrop-blur-sm flex justify-end"
+                        className="fixed inset-0 z-[70] bg-charcoal/80 backdrop-blur-md flex justify-end"
                         onClick={() => setIsWishlistOpen(false)}
                     >
                         <motion.div
@@ -190,26 +201,31 @@ const StoreDrawers = () => {
                             exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 28, stiffness: 260 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-full max-w-md bg-[#1B1514] border-l border-gold/20 h-full flex flex-col text-ivory shadow-2xl"
+                            className="w-full max-w-md bg-[#140F0E]/88 backdrop-blur-2xl border-l border-[#D8BE86]/25 h-full flex flex-col text-ivory shadow-[0_0_80px_rgba(0,0,0,0.85)]"
                         >
-                            <div className="px-6 py-6 border-b border-gold/15 flex items-center justify-between">
+                            <div className="px-6 py-5 bg-gradient-to-r from-[#351018]/80 via-[#52121D]/65 to-transparent border-b border-[#D8BE86]/20 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <Heart size={18} className="text-gold" />
-                                    <h3 className="font-heading text-2xl text-ivory tracking-wide uppercase">
-                                        Wishlist ({wishlist.length})
-                                    </h3>
+                                    <Heart size={18} className="text-[#D8BE86]" />
+                                    <div>
+                                        <span className="text-[9px] uppercase tracking-[0.35em] text-[#D8BE86] font-bold block">
+                                            Curated Archive
+                                        </span>
+                                        <h3 className="font-heading text-2xl text-ivory tracking-wide uppercase leading-none mt-0.5">
+                                            Wishlist ({wishlist.length})
+                                        </h3>
+                                    </div>
                                 </div>
                                 <button
                                     onClick={() => setIsWishlistOpen(false)}
-                                    className="p-2 text-ivory/60 hover:text-gold transition-colors"
+                                    className="glass-pill p-2 rounded-full text-ivory/75 hover:text-[#D8BE86] transition-colors cursor-pointer"
                                 >
-                                    <X size={20} />
+                                    <X size={18} />
                                 </button>
                             </div>
 
                             <div className="flex-1 overflow-y-auto p-6 space-y-4">
                                 {wishlist.length === 0 ? (
-                                    <div className="text-center py-20 text-ivory/50 text-sm">
+                                    <div className="text-center py-20 text-ivory/50 text-sm font-body">
                                         Your curated wishlist is empty.
                                     </div>
                                 ) : (
@@ -218,26 +234,27 @@ const StoreDrawers = () => {
                                         return (
                                             <div
                                                 key={item.id}
-                                                className="flex gap-4 p-4 rounded-xl bg-burgundy/25 border border-gold/15"
+                                                className="flex gap-4 p-4 rounded-2xl glass-card"
                                             >
                                                 <img
                                                     src={thumb}
                                                     alt={item.name}
+                                                    referrerPolicy="no-referrer"
                                                     onClick={() => {
                                                         setIsWishlistOpen(false);
                                                         navigate(`/product/${item.id}`);
                                                     }}
-                                                    className="w-20 h-24 object-cover rounded-lg cursor-pointer border border-gold/20"
+                                                    className="w-20 h-24 object-cover rounded-xl cursor-pointer border border-[#D8BE86]/25"
                                                 />
                                                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                                                     <div>
-                                                        <span className="text-[9px] uppercase tracking-[0.25em] text-gold font-bold">
+                                                        <span className="text-[9px] uppercase tracking-[0.25em] text-[#D8BE86] font-bold">
                                                             {item.category}
                                                         </span>
                                                         <h4 className="font-heading text-lg text-ivory truncate">
                                                             {item.name}
                                                         </h4>
-                                                        <p className="text-xs text-ivory/80 font-semibold mt-1">
+                                                        <p className="text-xs text-[#D8BE86] font-bold mt-1">
                                                             ₹ {Number(item.cost || 0).toLocaleString('en-IN')}
                                                         </p>
                                                     </div>
@@ -247,13 +264,13 @@ const StoreDrawers = () => {
                                                                 addToCart(item);
                                                                 setIsWishlistOpen(false);
                                                             }}
-                                                            className="px-3 py-1.5 bg-gold text-charcoal text-[10px] font-bold uppercase tracking-widest rounded hover:bg-ivory transition-colors"
+                                                            className="px-3.5 py-1.5 bg-[#D8BE86] text-charcoal text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-ivory transition-colors cursor-pointer"
                                                         >
-                                                            Add to Cart
+                                                            Move to Bag
                                                         </button>
                                                         <button
                                                             onClick={() => toggleWishlist(item)}
-                                                            className="p-1.5 text-ivory/50 hover:text-red-400 transition-colors"
+                                                            className="glass-pill p-1.5 rounded-full text-ivory/60 hover:text-red-400 transition-colors cursor-pointer"
                                                             aria-label="Remove from wishlist"
                                                         >
                                                             <Trash2 size={14} />
@@ -270,14 +287,14 @@ const StoreDrawers = () => {
                 )}
             </AnimatePresence>
 
-            {/* Cart Drawer */}
+            {/* Luxury Glassmorphic Cart Drawer */}
             <AnimatePresence>
                 {isCartOpen && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[70] bg-charcoal/80 backdrop-blur-sm flex justify-end"
+                        className="fixed inset-0 z-[70] bg-charcoal/80 backdrop-blur-md flex justify-end"
                         onClick={() => setIsCartOpen(false)}
                     >
                         <motion.div
@@ -286,27 +303,41 @@ const StoreDrawers = () => {
                             exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 28, stiffness: 260 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-full max-w-md bg-[#1B1514] border-l border-gold/20 h-full flex flex-col text-ivory shadow-2xl"
+                            className="w-full max-w-md bg-[#140F0E]/88 backdrop-blur-2xl border-l border-[#D8BE86]/25 h-full flex flex-col text-ivory shadow-[0_0_80px_rgba(0,0,0,0.85)]"
                         >
-                            <div className="px-6 py-6 border-b border-gold/15 flex items-center justify-between">
+                            {/* Top Header */}
+                            <div className="px-6 py-5 bg-gradient-to-r from-[#351018]/85 via-[#52121D]/70 to-transparent border-b border-[#D8BE86]/20 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <ShoppingBag size={18} className="text-gold" />
-                                    <h3 className="font-heading text-2xl text-ivory tracking-wide uppercase">
-                                        Your Bag ({cart.reduce((s, i) => s + i.quantity, 0)})
-                                    </h3>
+                                    <ShoppingBag size={18} className="text-[#D8BE86]" />
+                                    <div>
+                                        <span className="text-[9px] uppercase tracking-[0.35em] text-[#D8BE86] font-bold block">
+                                            Sri Achari Silks Atelier
+                                        </span>
+                                        <h3 className="font-heading text-2xl text-ivory tracking-wide uppercase leading-none mt-0.5">
+                                            Shopping Bag ({totalItems})
+                                        </h3>
+                                    </div>
                                 </div>
                                 <button
                                     onClick={() => setIsCartOpen(false)}
-                                    className="p-2 text-ivory/60 hover:text-gold transition-colors"
+                                    className="glass-pill p-2 rounded-full text-ivory/75 hover:text-[#D8BE86] transition-colors cursor-pointer"
+                                    aria-label="Close bag"
                                 >
-                                    <X size={20} />
+                                    <X size={18} />
                                 </button>
                             </div>
 
+                            {/* Items List */}
                             <div className="flex-1 overflow-y-auto p-6 space-y-4">
                                 {cart.length === 0 ? (
-                                    <div className="text-center py-20 text-ivory/50 text-sm">
-                                        Your shopping bag is currently empty.
+                                    <div className="text-center py-20 space-y-4">
+                                        <div className="w-14 h-14 rounded-full glass-pill flex items-center justify-center mx-auto text-[#D8BE86]">
+                                            <ShoppingBag size={22} />
+                                        </div>
+                                        <p className="font-heading text-2xl text-ivory">Your Bag is Empty</p>
+                                        <p className="text-xs text-ivory/55 font-body max-w-xs mx-auto">
+                                            Explore our handwoven Kanchipuram, Banarasi, and Bridal collections to add heirloom pieces.
+                                        </p>
                                     </div>
                                 ) : (
                                     cart.map((item) => {
@@ -316,57 +347,58 @@ const StoreDrawers = () => {
                                         return (
                                             <div
                                                 key={item.cartItemId}
-                                                className="p-4 rounded-xl bg-burgundy/25 border border-gold/15 space-y-3"
+                                                className="p-4 rounded-2xl glass-card space-y-3"
                                             >
                                                 <div className="flex gap-4">
                                                     <img
                                                         src={thumb}
                                                         alt={p.name}
-                                                        className="w-20 h-24 object-cover rounded-lg border border-gold/20 shrink-0"
+                                                        referrerPolicy="no-referrer"
+                                                        className="w-20 h-24 object-cover rounded-xl border border-[#D8BE86]/25 shrink-0"
                                                     />
                                                     <div className="flex-1 min-w-0">
-                                                        <span className="text-[9px] uppercase tracking-[0.25em] text-gold font-bold">
-                                                            {p.category}
+                                                        <span className="text-[9px] uppercase tracking-[0.25em] text-[#D8BE86] font-bold">
+                                                            {p.category} {p.sno ? `• S.No ${p.sno}` : ''}
                                                         </span>
                                                         <h4 className="font-heading text-lg text-ivory truncate">
                                                             {p.name}
                                                         </h4>
-                                                        <p className="text-xs text-ivory/80 font-semibold mt-1">
+                                                        <p className="text-xs text-[#D8BE86] font-bold mt-1">
                                                             ₹ {Number(p.cost || 0).toLocaleString('en-IN')}
                                                         </p>
-                                                        <div className="flex items-center gap-3 mt-3">
+                                                        <div className="flex items-center gap-2.5 mt-3">
                                                             <button
                                                                 onClick={() => updateCartQuantity(item.cartItemId, -1)}
-                                                                className="w-6 h-6 rounded border border-gold/30 flex items-center justify-center hover:bg-gold hover:text-charcoal transition-colors"
+                                                                className="w-7 h-7 rounded-full glass-pill flex items-center justify-center hover:bg-[#D8BE86] hover:text-charcoal transition-colors cursor-pointer"
                                                             >
                                                                 <Minus size={12} />
                                                             </button>
-                                                            <span className="text-xs font-bold">{item.quantity}</span>
+                                                            <span className="text-xs font-bold px-1">{item.quantity}</span>
                                                             <button
                                                                 onClick={() => updateCartQuantity(item.cartItemId, 1)}
-                                                                className="w-6 h-6 rounded border border-gold/30 flex items-center justify-center hover:bg-gold hover:text-charcoal transition-colors"
+                                                                className="w-7 h-7 rounded-full glass-pill flex items-center justify-center hover:bg-[#D8BE86] hover:text-charcoal transition-colors cursor-pointer"
                                                             >
                                                                 <Plus size={12} />
                                                             </button>
                                                             <button
                                                                 onClick={() => removeFromCart(item.cartItemId)}
-                                                                className="ml-auto text-ivory/40 hover:text-red-400 transition-colors"
+                                                                className="ml-auto glass-pill p-1.5 rounded-full text-ivory/50 hover:text-red-400 transition-colors cursor-pointer"
                                                                 aria-label="Remove item"
                                                             >
-                                                                <Trash2 size={14} />
+                                                                <Trash2 size={13} />
                                                             </button>
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 {cfg && (
-                                                    <div className="pt-2 border-t border-gold/10 text-[11px] text-ivory/70 space-y-1">
-                                                        <div className="flex items-center gap-1.5 text-gold font-semibold uppercase tracking-wider text-[10px]">
-                                                            <Sparkles size={11} />
-                                                            Blouse Configuration
+                                                    <div className="pt-2.5 border-t border-[#D8BE86]/15 text-[11px] text-ivory/70 space-y-1">
+                                                        <div className="flex items-center gap-1.5 text-[#D8BE86] font-semibold uppercase tracking-wider text-[9px]">
+                                                            <Sparkles size={10} />
+                                                            Blouse Piece Included
                                                         </div>
-                                                        <p>
-                                                            {cfg.style} • {cfg.neck} • {cfg.sleeve} • {cfg.back}
+                                                        <p className="text-[11px] text-ivory/65">
+                                                            {cfg.style} • {cfg.neck} • {cfg.sleeve}
                                                         </p>
                                                     </div>
                                                 )}
@@ -376,68 +408,100 @@ const StoreDrawers = () => {
                                 )}
                             </div>
 
+                            {/* Footer / Concierge Checkout */}
                             {cart.length > 0 && (
-                                <div className="p-6 border-t border-gold/15 bg-charcoal space-y-4">
-                                    <div className="flex items-center justify-between text-sm">
-                                        <span className="uppercase tracking-widest text-ivory/60 text-xs">Total</span>
-                                        <span className="font-heading text-2xl text-gold font-bold">
-                                            ₹ {cartTotal.toLocaleString('en-IN')}
-                                        </span>
+                                <div className="p-6 border-t border-[#D8BE86]/20 bg-[#1A1413]/90 backdrop-blur-xl space-y-4">
+                                    <div className="space-y-1.5 text-xs">
+                                        <div className="flex items-center justify-between text-ivory/60">
+                                            <span className="uppercase tracking-widest text-[10px]">Express Insured Shipping</span>
+                                            <span className="text-[#D8BE86] font-semibold uppercase tracking-wider text-[10px]">Complimentary</span>
+                                        </div>
+                                        <div className="flex items-center justify-between pt-1">
+                                            <span className="uppercase tracking-widest text-ivory/75 text-xs font-bold">Total</span>
+                                            <span className="font-heading text-3xl text-[#D8BE86] font-bold">
+                                                ₹ {cartTotal.toLocaleString('en-IN')}
+                                            </span>
+                                        </div>
                                     </div>
 
                                     {showCheckoutForm ? (
-                                        <div className="space-y-2.5">
-                                            <input
-                                                type="text"
-                                                value={customerName}
-                                                onChange={(e) => setCustomerName(e.target.value)}
-                                                placeholder="Full Name"
-                                                className="w-full p-2.5 rounded-lg bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold"
-                                            />
-                                            <input
-                                                type="tel"
-                                                value={customerPhone}
-                                                onChange={(e) => setCustomerPhone(e.target.value)}
-                                                placeholder="WhatsApp / Mobile Number"
-                                                className="w-full p-2.5 rounded-lg bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold"
-                                            />
-                                            <textarea
-                                                value={addressDetails}
-                                                onChange={(e) => setAddressDetails(e.target.value)}
-                                                placeholder="Enter delivery address & pincode..."
-                                                rows={2}
-                                                className="w-full p-2.5 rounded-lg bg-burgundy/30 border border-gold/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-gold resize-none"
-                                            />
+                                        <form onSubmit={handleWhatsAppCheckout} className="space-y-3 pt-1">
+                                            {checkoutError && (
+                                                <div className="px-3.5 py-2 rounded-lg bg-red-950/60 border border-red-400/40 text-red-200 text-[11px]">
+                                                    {checkoutError}
+                                                </div>
+                                            )}
+                                            <div className="relative">
+                                                <User size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D8BE86]" />
+                                                <input
+                                                    type="text"
+                                                    value={customerName}
+                                                    onChange={(e) => setCustomerName(e.target.value)}
+                                                    placeholder="Full Name"
+                                                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-charcoal/70 border border-[#D8BE86]/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-[#D8BE86]"
+                                                />
+                                            </div>
+                                            <div className="relative">
+                                                <Phone size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D8BE86]" />
+                                                <input
+                                                    type="tel"
+                                                    value={customerPhone}
+                                                    onChange={(e) => setCustomerPhone(e.target.value)}
+                                                    placeholder="WhatsApp / Mobile Number"
+                                                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-charcoal/70 border border-[#D8BE86]/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-[#D8BE86]"
+                                                />
+                                            </div>
+                                            <div className="relative">
+                                                <MapPin size={13} className="absolute left-3.5 top-3 text-[#D8BE86]" />
+                                                <textarea
+                                                    value={addressDetails}
+                                                    onChange={(e) => setAddressDetails(e.target.value)}
+                                                    placeholder="Delivery address & pincode..."
+                                                    rows={2}
+                                                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-charcoal/70 border border-[#D8BE86]/25 text-ivory placeholder:text-ivory/40 text-xs outline-none focus:border-[#D8BE86] resize-none"
+                                                />
+                                            </div>
                                             <div className="flex gap-2">
                                                 <button
-                                                    onClick={handleWhatsAppCheckout}
-                                                    className="flex-1 py-3 bg-[#25D366] hover:bg-[#128C7E] text-white rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors"
+                                                    type="submit"
+                                                    disabled={isSubmittingCart}
+                                                    className="flex-1 py-3.5 bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:opacity-95 disabled:opacity-60 text-white rounded-xl text-[11px] font-bold uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-all shadow-lg cursor-pointer"
                                                 >
                                                     <Send size={14} />
-                                                    Order via WhatsApp
+                                                    <span>{isSubmittingCart ? 'Confirming...' : 'Order via WhatsApp'}</span>
                                                 </button>
                                                 <button
-                                                    onClick={() => setShowCheckoutForm(false)}
-                                                    className="px-4 py-3 border border-gold/25 rounded-lg text-xs uppercase tracking-widest text-ivory/70 hover:text-ivory"
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setShowCheckoutForm(false);
+                                                        setCheckoutError('');
+                                                    }}
+                                                    className="px-4 py-3.5 glass-pill rounded-xl text-[10px] font-bold uppercase tracking-widest text-ivory/75 hover:text-ivory cursor-pointer"
                                                 >
                                                     Back
                                                 </button>
                                             </div>
-                                        </div>
+                                        </form>
                                     ) : (
-                                        <div className="flex gap-3">
-                                            <button
-                                                onClick={() => setShowCheckoutForm(true)}
-                                                className="flex-1 py-3.5 bg-gold hover:bg-ivory text-charcoal rounded-lg text-xs font-bold uppercase tracking-[0.2em] transition-colors"
-                                            >
-                                                Proceed to Order
-                                            </button>
-                                            <button
-                                                onClick={clearCart}
-                                                className="px-4 py-3.5 border border-gold/20 rounded-lg text-[10px] uppercase tracking-widest text-ivory/60 hover:text-red-400 transition-colors"
-                                            >
-                                                Clear
-                                            </button>
+                                        <div className="space-y-3">
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => setShowCheckoutForm(true)}
+                                                    className="flex-1 py-3.5 bg-[#D8BE86] hover:bg-ivory text-charcoal rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-colors shadow-lg cursor-pointer"
+                                                >
+                                                    Proceed to Order
+                                                </button>
+                                                <button
+                                                    onClick={clearCart}
+                                                    className="px-4 py-3.5 glass-pill rounded-xl text-[10px] font-bold uppercase tracking-widest text-ivory/65 hover:text-red-400 transition-colors cursor-pointer"
+                                                >
+                                                    Clear
+                                                </button>
+                                            </div>
+                                            <div className="flex items-center justify-center gap-2 text-[9px] uppercase tracking-widest text-ivory/45">
+                                                <ShieldCheck size={12} className="text-[#D8BE86]" />
+                                                <span>Authentic Pure Silk • Direct Atelier Dispatch</span>
+                                            </div>
                                         </div>
                                     )}
                                 </div>

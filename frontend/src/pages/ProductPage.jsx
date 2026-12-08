@@ -312,7 +312,7 @@ const ProductPage = () => {
                             exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             transition={{ duration: 0.28, ease: 'easeOut' }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-[#1A1413] text-ivory border border-gold/35 rounded-2xl max-w-lg w-full shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden relative"
+                            className="bg-[#140F0E]/88 backdrop-blur-2xl text-ivory border border-[#D8BE86]/35 rounded-2xl max-w-lg w-full shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden relative"
                         >
                             {/* Top Header */}
                             <div className="px-6 py-5 bg-gradient-to-r from-[#351018] via-[#52121D] to-[#351018] border-b border-gold/25 flex items-center justify-between">
