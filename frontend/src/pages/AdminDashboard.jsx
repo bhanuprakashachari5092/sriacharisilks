@@ -280,8 +280,8 @@ const AdminDashboard = () => {
     };
 
     const filteredCollections = collections.filter(c =>
-        c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (c.category && c.category.toLowerCase().includes(searchTerm.toLowerCase()))
+        String(c.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.category && String(c.category).toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
     return (

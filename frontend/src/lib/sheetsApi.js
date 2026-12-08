@@ -4,6 +4,12 @@ const SHEETS_URL_KEY = 'sri_achari_sheets_url';
 const DEFAULT_SHEETS_WEBAPP_URL =
     'https://script.google.com/macros/s/AKfycbzBhLbGybm4Ssk5LumataFvBgauUmJHv_BHXQUZE7P7YVya-cnyaZ3rPTm4BmtGeCoW_A/exec';
 
+const OLD_BROKEN_URLS = new Set([
+    'https://script.google.com/macros/s/AKfycbyX2ncIW-RjSEBUUQDvDUxFShoWWbHougyHjr0tFz3E38fX8e0bnTUpya-P0mXW-iCK7A/exec',
+    'https://script.google.com/macros/s/AKfycbyAeK43NpWn4OcO9DLPsxLsjMUsGGLUxRZIBDldTWzIl5YZN8O1nvUkqjqv4BSku4ugeg/exec',
+    'https://script.google.com/macros/s/AKfycby04FRXvZx5zKm11lH3mGqaZ2C8fJgoLT4YIPqbIvCm-L-lIQyJA-QSkyp6pl-fDW9FIA/exec'
+]);
+
 export const getSheetsWebAppUrl = () => {
     const envUrl = import.meta.env.VITE_GSHEETS_WEBAPP_URL;
     if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
@@ -11,7 +17,7 @@ export const getSheetsWebAppUrl = () => {
     }
     try {
         const saved = (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
-        if (saved) return saved;
+        if (saved && !OLD_BROKEN_URLS.has(saved)) return saved;
     } catch {
         // ignore storage errors
     }
