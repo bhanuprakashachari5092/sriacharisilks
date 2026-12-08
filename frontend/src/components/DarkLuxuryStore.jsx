@@ -334,9 +334,9 @@ const DarkLuxuryStore = () => {
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                setQuickViewProduct(product);
+                                                                navigate(`/product/${product.id}`);
                                                             }}
-                                                            aria-label="Quick view"
+                                                            aria-label="View product page"
                                                             className="w-8 h-8 rounded-full bg-charcoal/70 backdrop-blur-sm border border-gold/25 text-ivory/80 hover:text-gold flex items-center justify-center transition-colors cursor-pointer"
                                                         >
                                                             <Eye size={14} />
