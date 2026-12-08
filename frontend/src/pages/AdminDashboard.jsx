@@ -8,7 +8,9 @@ import {
     fetchBookings as fetchSheetsBookings,
     updateBookingStatus as updateSheetsBookingStatus,
     getSheetsWebAppUrl,
-    setSheetsWebAppUrl
+    setSheetsWebAppUrl,
+    getWhatsAppNumber,
+    setWhatsAppNumber
 } from '../lib/sheetsApi';
 import { useStore } from '../context/StoreContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -53,6 +55,7 @@ const AdminDashboard = () => {
     const [loadingBookings, setLoadingBookings] = useState(true);
     const [activeTab, setActiveTab] = useState('collections'); // 'collections' | 'bookings'
     const [sheetsUrlInput, setSheetsUrlInput] = useState(() => getSheetsWebAppUrl());
+    const [whatsappInput, setWhatsappInput] = useState(() => getWhatsAppNumber());
     const [showSheetsConfig, setShowSheetsConfig] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -109,8 +112,9 @@ const AdminDashboard = () => {
 
     const handleSaveSheetsUrl = () => {
         setSheetsWebAppUrl(sheetsUrlInput);
+        setWhatsAppNumber(whatsappInput);
         setShowSheetsConfig(false);
-        setMessage(sheetsUrlInput.trim() ? 'Google Sheets connected! Syncing...' : 'Switched to Local Browser Storage');
+        setMessage(sheetsUrlInput.trim() ? 'Store settings & Google Sheets synced!' : 'Settings saved');
         fetchCollections();
         fetchBookings();
         refreshProducts();
@@ -376,6 +380,13 @@ const AdminDashboard = () => {
                                 onChange={(e) => setSheetsUrlInput(e.target.value)}
                                 placeholder="https://script.google.com/macros/s/.../exec"
                                 className="flex-1 bg-dark/60 border border-white/15 px-4 py-3 rounded-xl text-xs text-cream outline-none focus:border-gold"
+                            />
+                            <input
+                                type="text"
+                                value={whatsappInput}
+                                onChange={(e) => setWhatsappInput(e.target.value)}
+                                placeholder="WhatsApp Number (e.g. 123456789)"
+                                className="sm:w-64 bg-dark/60 border border-white/15 px-4 py-3 rounded-xl text-xs text-cream outline-none focus:border-gold"
                             />
                             <button
                                 onClick={handleSaveSheetsUrl}

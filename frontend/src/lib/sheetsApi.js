@@ -2,6 +2,8 @@ const LOCAL_COLLECTIONS_KEY = 'sri_achari_local_collections';
 const COLLECTIONS_CACHE_KEY = 'sri_achari_collections_cache';
 const LOCAL_BOOKINGS_KEY = 'sri_achari_local_bookings';
 const SHEETS_URL_KEY = 'sri_achari_sheets_url';
+const WHATSAPP_NUMBER_KEY = 'sri_achari_whatsapp_number';
+const DEFAULT_WHATSAPP_NUMBER = '123456789';
 const DEFAULT_SHEETS_WEBAPP_URL =
     'https://script.google.com/macros/s/AKfycbzBhLbGybm4Ssk5LumataFvBgauUmJHv_BHXQUZE7P7YVya-cnyaZ3rPTm4BmtGeCoW_A/exec';
 
@@ -31,6 +33,29 @@ export const setSheetsWebAppUrl = (url) => {
             localStorage.setItem(SHEETS_URL_KEY, url.trim());
         } else {
             localStorage.removeItem(SHEETS_URL_KEY);
+        }
+    } catch {
+        // ignore storage errors
+    }
+};
+
+export const getWhatsAppNumber = () => {
+    try {
+        const saved = (localStorage.getItem(WHATSAPP_NUMBER_KEY) || '').trim();
+        if (saved) return saved.replace(/[^0-9]/g, '');
+    } catch {
+        // ignore storage errors
+    }
+    return DEFAULT_WHATSAPP_NUMBER;
+};
+
+export const setWhatsAppNumber = (num) => {
+    try {
+        const cleaned = (num || '').replace(/[^0-9]/g, '');
+        if (cleaned) {
+            localStorage.setItem(WHATSAPP_NUMBER_KEY, cleaned);
+        } else {
+            localStorage.removeItem(WHATSAPP_NUMBER_KEY);
         }
     } catch {
         // ignore storage errors

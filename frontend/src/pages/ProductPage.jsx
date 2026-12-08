@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { fetchCollectionById, addBooking } from '../lib/sheetsApi';
+import { fetchCollectionById, addBooking, getWhatsAppNumber } from '../lib/sheetsApi';
 import { useStore } from '../context/StoreContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ShoppingBag, ChevronLeft, ChevronRight, X, MapPin, Send, User, Phone, ShieldCheck } from 'lucide-react';
@@ -111,7 +111,7 @@ const ProductPage = () => {
 
         const rawMessage = `*Hello Sri Achari Silks*,\n\nI want to order this beautiful saree:\n\n*Customer:* ${customerName.trim()}\n*Phone:* ${customerPhone.trim()}\n*Product Name:* ${product.name}\n*S.No:* ${product.sno}\n*Price:* ₹${Number(product.cost).toLocaleString('en-IN')}\n*Image Link:* ${firstImage}\n\n*My Delivery Address & Pincode:*\n${addressDetails}`;
         
-        const phoneNumber = "918985541157"; 
+        const phoneNumber = getWhatsAppNumber(); 
         const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(rawMessage)}`;
         
         window.open(url, '_blank');

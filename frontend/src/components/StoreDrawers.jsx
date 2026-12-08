@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Search, Heart, ShoppingBag, Trash2, Plus, Minus, Send, Sparkles, ArrowRight, User, Phone, MapPin, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, getProductImages } from '../context/StoreContext';
-import { addBooking } from '../lib/sheetsApi';
+import { addBooking, getWhatsAppNumber } from '../lib/sheetsApi';
 
 const StoreDrawers = () => {
     const navigate = useNavigate();
@@ -91,7 +91,8 @@ const StoreDrawers = () => {
         });
 
         const message = `*Hello Sri Achari Silks*,\n\nI would like to place an order:\n\n*Customer:* ${customerName.trim()}\n*Phone:* ${customerPhone.trim()}\n\n${lines.join('\n\n')}\n\n*Total Value:* ₹${cartTotal.toLocaleString('en-IN')}\n\n*Delivery Address & Pincode:*\n${addressDetails}`;
-        const url = `https://wa.me/918985541157?text=${encodeURIComponent(message)}`;
+        const phoneNumber = getWhatsAppNumber();
+        const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
         window.open(url, '_blank');
         setShowCheckoutForm(false);
         setCustomerName('');
