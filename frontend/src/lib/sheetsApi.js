@@ -96,22 +96,34 @@ async function postToSheets(webAppUrl, body) {
     return json;
 }
 
-export const getCachedCollections = () => {
+let inFlightCollectionsPromise = null;
+
+export const getCachedCollections = ({ includeDrafts = false } = {}) => {
     const cached = readLocal(COLLECTIONS_CACHE_KEY);
-    return Array.isArray(cached) ? cached.filter((item) => item.status === 'Live') : [];
+    if (!Array.isArray(cached)) return [];
+    return includeDrafts ? cached : cached.filter((item) => item.status === 'Live');
 };
 
-export async function fetchCollections({ includeDrafts = false } = {}) {
+export async function fetchCollections({ includeDrafts = false, forceRefresh = false } = {}) {
     const webAppUrl = getSheetsWebAppUrl();
     if (webAppUrl) {
-        const res = await fetch(`${webAppUrl}?action=getCollections`);
-        if (!res.ok) {
-            throw new Error(`Failed to load collections (${res.status})`);
+        if (!inFlightCollectionsPromise || forceRefresh) {
+            inFlightCollectionsPromise = fetch(`${webAppUrl}?action=getCollections`)
+                .then(async (res) => {
+                    if (!res.ok) {
+                        throw new Error(`Failed to load collections (${res.status})`);
+                    }
+                    const json = await res.json();
+                    if (!json.ok) throw new Error(json.error || 'Error loading collections');
+                    const items = json.data || [];
+                    writeLocal(COLLECTIONS_CACHE_KEY, items);
+                    return items;
+                })
+                .finally(() => {
+                    inFlightCollectionsPromise = null;
+                });
         }
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Error loading collections');
-        const items = json.data || [];
-        writeLocal(COLLECTIONS_CACHE_KEY, items);
+        const items = await inFlightCollectionsPromise;
         return includeDrafts ? items : items.filter((item) => item.status === 'Live');
     }
 
@@ -120,6 +132,14 @@ export async function fetchCollections({ includeDrafts = false } = {}) {
 }
 
 export async function fetchCollectionById(id) {
+    const cachedAll = getCachedCollections({ includeDrafts: true });
+    const cachedMatch = cachedAll.find((item) => String(item.id) === String(id));
+    if (cachedMatch) {
+        // Refresh cache silently in background
+        fetchCollections({ includeDrafts: true }).catch(() => {});
+        return cachedMatch;
+    }
+
     const all = await fetchCollections({ includeDrafts: true });
     return all.find((item) => String(item.id) === String(id)) || null;
 }

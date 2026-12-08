@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import SareeCard from '../components/SareeCard';
-import { fetchCollections as fetchSheetsCollections } from '../lib/sheetsApi';
+import { fetchCollections as fetchSheetsCollections, getCachedCollections } from '../lib/sheetsApi';
 import { productCategories } from '../data/products';
 
 const CategoryPage = () => {
@@ -18,16 +18,25 @@ const CategoryPage = () => {
         setCategoryInfo(info);
 
         const fetchCategoryProducts = async () => {
-            setLoading(true);
-            try {
-                let dbCategoryName = category;
-                if (info && info.name) {
-                    dbCategoryName = info.name;
-                } else {
-                    const normalizedParam = category.toLowerCase().replace('-', ' ');
-                    dbCategoryName = normalizedParam.charAt(0).toUpperCase() + normalizedParam.slice(1);
-                }
+            let dbCategoryName = category;
+            if (info && info.name) {
+                dbCategoryName = info.name;
+            } else {
+                const normalizedParam = category.toLowerCase().replace('-', ' ');
+                dbCategoryName = normalizedParam.charAt(0).toUpperCase() + normalizedParam.slice(1);
+            }
 
+            const cached = getCachedCollections({ includeDrafts: false }).filter(
+                (item) => (item.category || '').toLowerCase() === dbCategoryName.toLowerCase()
+            );
+            if (cached.length > 0) {
+                setCollections(cached);
+                setLoading(false);
+            } else {
+                setLoading(true);
+            }
+
+            try {
                 const allLive = await fetchSheetsCollections({ includeDrafts: false });
                 const filtered = allLive.filter(
                     (item) => (item.category || '').toLowerCase() === dbCategoryName.toLowerCase()
