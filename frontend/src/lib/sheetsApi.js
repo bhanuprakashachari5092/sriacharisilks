@@ -3,7 +3,7 @@ const COLLECTIONS_CACHE_KEY = 'sri_achari_collections_cache';
 const LOCAL_BOOKINGS_KEY = 'sri_achari_local_bookings';
 const SHEETS_URL_KEY = 'sri_achari_sheets_url';
 const WHATSAPP_NUMBER_KEY = 'sri_achari_whatsapp_number';
-const DEFAULT_WHATSAPP_NUMBER = '123456789';
+const DEFAULT_WHATSAPP_NUMBER = '919121397095';
 const DEFAULT_SHEETS_WEBAPP_URL =
     'https://script.google.com/macros/s/AKfycbzBhLbGybm4Ssk5LumataFvBgauUmJHv_BHXQUZE7P7YVya-cnyaZ3rPTm4BmtGeCoW_A/exec';
 
@@ -41,8 +41,10 @@ export const setSheetsWebAppUrl = (url) => {
 
 export const getWhatsAppNumber = () => {
     try {
-        const saved = (localStorage.getItem(WHATSAPP_NUMBER_KEY) || '').trim();
-        if (saved) return saved.replace(/[^0-9]/g, '');
+        const saved = (localStorage.getItem(WHATSAPP_NUMBER_KEY) || '').replace(/[^0-9]/g, '');
+        if (saved && saved !== '123456789') {
+            return saved.length === 10 ? `91${saved}` : saved;
+        }
     } catch {
         // ignore storage errors
     }
