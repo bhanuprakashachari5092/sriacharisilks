@@ -267,22 +267,28 @@ const ProductPage = () => {
                             </div>
 
                             <div className="pt-4 space-y-4">
-                                <div className="flex flex-col sm:flex-row gap-3 w-full">
-                                    <button
-                                        onClick={handleBuyNow}
-                                        className="flex-1 py-4 px-8 bg-[#D8BE86] hover:bg-ivory text-charcoal rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 shadow-xl cursor-pointer"
-                                    >
-                                        <Send size={15} />
-                                        <span>Buy Now</span>
-                                    </button>
-                                    <button
-                                        onClick={() => addToCart(product)}
-                                        className="flex-1 py-4 px-8 glass-pill text-ivory hover:border-[#D8BE86] hover:text-[#D8BE86] rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer"
-                                    >
-                                        <ShoppingBag size={15} />
-                                        <span>Add to Cart</span>
-                                    </button>
-                                </div>
+                                {product.status === 'Sold' ? (
+                                    <div className="w-full py-4 px-8 rounded-xl bg-red-950/60 border border-red-400/40 text-red-200 font-bold uppercase tracking-[0.25em] text-xs text-center">
+                                        Sold Out — This Piece Has Been Acquired
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col sm:flex-row gap-3 w-full">
+                                        <button
+                                            onClick={handleBuyNow}
+                                            className="flex-1 py-4 px-8 bg-[#D8BE86] hover:bg-ivory text-charcoal rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 shadow-xl cursor-pointer"
+                                        >
+                                            <Send size={15} />
+                                            <span>Buy Now</span>
+                                        </button>
+                                        <button
+                                            onClick={() => addToCart(product)}
+                                            className="flex-1 py-4 px-8 glass-pill text-ivory hover:border-[#D8BE86] hover:text-[#D8BE86] rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer"
+                                        >
+                                            <ShoppingBag size={15} />
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    </div>
+                                )}
                                 
                                 <p className="text-center text-[10px] uppercase tracking-widest font-bold text-ivory/50 pt-1">
                                     Complimentary express shipping on this order

@@ -283,6 +283,29 @@ const AdminDashboard = () => {
         }
     };
 
+    const handleToggleSold = async (item) => {
+        const nextStatus = item.status === 'Sold' ? 'Live' : 'Sold';
+        try {
+            await updateSheetsCollection(item.id, {
+                sno: Number(item.sno || 1),
+                name: item.name,
+                category: item.category || 'Kanchipuram',
+                description: item.description || '',
+                cost: Number(item.cost || 0),
+                image: item.image || '',
+                status: nextStatus
+            });
+            setCollections((prev) =>
+                prev.map((c) => (String(c.id) === String(item.id) ? { ...c, status: nextStatus } : c))
+            );
+            refreshProducts();
+            setMessage(nextStatus === 'Sold' ? `"${item.name}" marked as Sold` : `"${item.name}" marked as Live`);
+        } catch (err) {
+            setMessage(`Error updating status: ${err.message}`);
+        }
+        setTimeout(() => setMessage(''), 3500);
+    };
+
     const filteredCollections = collections.filter(c =>
         String(c.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (c.category && String(c.category).toLowerCase().includes(searchTerm.toLowerCase()))
@@ -561,6 +584,7 @@ const AdminDashboard = () => {
                                             className="w-full bg-dark/40 border-b border-white/20 px-4 py-3 text-cream font-body text-sm focus:outline-none focus:border-gold focus:bg-dark/60 transition-all rounded-t-lg appearance-none cursor-pointer"
                                         >
                                             <option value="Live" className="bg-dark text-green-400">Live Web</option>
+                                            <option value="Sold" className="bg-dark text-amber-400">Sold Out</option>
                                             <option value="Draft" className="bg-dark text-gray-400">Draft Archive</option>
                                         </select>
                                     </div>
@@ -740,9 +764,17 @@ const AdminDashboard = () => {
 
                                                         {/* Status Badge */}
                                                         <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-                                                            <div className={`w-1.5 h-1.5 rounded-full ${item.status === 'Live' ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`}></div>
+                                                            <div
+                                                                className={`w-1.5 h-1.5 rounded-full ${
+                                                                    item.status === 'Live'
+                                                                        ? 'bg-green-400 animate-pulse'
+                                                                        : item.status === 'Sold'
+                                                                        ? 'bg-amber-400'
+                                                                        : 'bg-gray-400'
+                                                                }`}
+                                                            ></div>
                                                             <span className="text-[8px] font-extrabold uppercase tracking-widest text-white/90">
-                                                                {item.status}
+                                                                {item.status === 'Sold' ? 'Sold Out' : item.status}
                                                             </span>
                                                         </div>
 
@@ -786,9 +818,30 @@ const AdminDashboard = () => {
                                                         {item.name}
                                                     </h2>
 
-                                                    <p className="text-[11px] text-cream/40 font-light leading-relaxed line-clamp-2">
+                                                    <p className="text-[11px] text-cream/40 font-light leading-relaxed line-clamp-2 mb-4">
                                                         {item.description}
                                                     </p>
+
+                                                    <div className="flex items-center gap-2 pt-3 border-t border-white/10">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleToggleSold(item)}
+                                                            className={`flex-1 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                                                                item.status === 'Sold'
+                                                                    ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60'
+                                                                    : 'bg-amber-950/50 border-amber-500/40 text-amber-300 hover:bg-amber-900/50'
+                                                            }`}
+                                                        >
+                                                            {item.status === 'Sold' ? 'Mark Live' : 'Mark Sold'}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleEdit(item)}
+                                                            className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-cream/80 hover:text-gold cursor-pointer"
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                    </div>
                                                 </motion.div>
                                             ))}
                                         </AnimatePresence>

@@ -321,8 +321,18 @@ const DarkLuxuryStore = () => {
 
                                                 {/* Top Badges & Actions */}
                                                 <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                                                    <span className="px-2.5 py-1 rounded-full bg-charcoal/80 backdrop-blur-sm border border-gold/30 text-[9px] font-bold uppercase tracking-wider text-gold">
-                                                        {product.status === 'Live' ? 'In Stock' : product.status || 'Available'}
+                                                    <span
+                                                        className={`px-2.5 py-1 rounded-full backdrop-blur-sm border text-[9px] font-bold uppercase tracking-wider ${
+                                                            product.status === 'Sold'
+                                                                ? 'bg-red-950/85 border-red-400/50 text-red-200'
+                                                                : 'bg-charcoal/80 border-gold/30 text-gold'
+                                                        }`}
+                                                    >
+                                                        {product.status === 'Sold'
+                                                            ? 'Sold Out'
+                                                            : product.status === 'Live'
+                                                            ? 'In Stock'
+                                                            : product.status || 'Available'}
                                                     </span>
                                                     <div className="flex items-center gap-1.5">
                                                         <button
@@ -383,11 +393,16 @@ const DarkLuxuryStore = () => {
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            addToCart(product);
+                                                            if (product.status !== 'Sold') addToCart(product);
                                                         }}
-                                                        className="py-2 px-3 rounded-lg bg-[#D8BE86] text-charcoal text-[10px] font-bold uppercase tracking-wider text-center cursor-pointer"
+                                                        disabled={product.status === 'Sold'}
+                                                        className={`py-2 px-3 rounded-lg text-[10px] font-bold uppercase tracking-wider text-center ${
+                                                            product.status === 'Sold'
+                                                                ? 'bg-white/10 text-ivory/40 cursor-not-allowed'
+                                                                : 'bg-[#D8BE86] text-charcoal cursor-pointer'
+                                                        }`}
                                                     >
-                                                        Add to Bag
+                                                        {product.status === 'Sold' ? 'Sold Out' : 'Add to Bag'}
                                                     </button>
                                                 </div>
                                             </div>
@@ -422,9 +437,17 @@ const DarkLuxuryStore = () => {
                                             <span className="px-3 py-1 rounded-full bg-maroon/90 border border-gold/40 text-[9px] font-bold uppercase tracking-widest text-gold">
                                                 {previewProduct.category || 'Silk Saree'}
                                             </span>
-                                            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-emerald-300 font-semibold">
+                                            <span
+                                                className={`inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-semibold ${
+                                                    previewProduct.status === 'Sold' ? 'text-red-300' : 'text-emerald-300'
+                                                }`}
+                                            >
                                                 <CheckCircle2 size={12} />
-                                                {previewProduct.status === 'Live' ? 'In Stock' : 'Available'}
+                                                {previewProduct.status === 'Sold'
+                                                    ? 'Sold Out'
+                                                    : previewProduct.status === 'Live'
+                                                    ? 'In Stock'
+                                                    : 'Available'}
                                             </span>
                                         </div>
                                     </div>
@@ -460,11 +483,18 @@ const DarkLuxuryStore = () => {
                                         </div>
 
                                         <button
-                                            onClick={() => addToCart(previewProduct)}
-                                            className="w-full py-4 rounded-lg bg-gold hover:bg-ivory text-charcoal font-bold text-xs uppercase tracking-[0.25em] flex items-center justify-center gap-2.5 transition-all shadow-lg cursor-pointer"
+                                            onClick={() => {
+                                                if (previewProduct.status !== 'Sold') addToCart(previewProduct);
+                                            }}
+                                            disabled={previewProduct.status === 'Sold'}
+                                            className={`w-full py-4 rounded-lg font-bold text-xs uppercase tracking-[0.25em] flex items-center justify-center gap-2.5 transition-all shadow-lg ${
+                                                previewProduct.status === 'Sold'
+                                                    ? 'bg-white/10 text-ivory/40 cursor-not-allowed'
+                                                    : 'bg-gold hover:bg-ivory text-charcoal cursor-pointer'
+                                            }`}
                                         >
                                             <ShoppingBag size={15} />
-                                            Add to Cart
+                                            {previewProduct.status === 'Sold' ? 'Sold Out' : 'Add to Cart'}
                                         </button>
                                     </div>
                                 </motion.div>

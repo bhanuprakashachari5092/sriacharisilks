@@ -101,7 +101,7 @@ let inFlightCollectionsPromise = null;
 export const getCachedCollections = ({ includeDrafts = false } = {}) => {
     const cached = readLocal(COLLECTIONS_CACHE_KEY);
     if (!Array.isArray(cached)) return [];
-    return includeDrafts ? cached : cached.filter((item) => item.status === 'Live');
+    return includeDrafts ? cached : cached.filter((item) => item.status !== 'Draft');
 };
 
 export async function fetchCollections({ includeDrafts = false, forceRefresh = false } = {}) {
@@ -124,11 +124,11 @@ export async function fetchCollections({ includeDrafts = false, forceRefresh = f
                 });
         }
         const items = await inFlightCollectionsPromise;
-        return includeDrafts ? items : items.filter((item) => item.status === 'Live');
+        return includeDrafts ? items : items.filter((item) => item.status !== 'Draft');
     }
 
     const local = readLocal(LOCAL_COLLECTIONS_KEY);
-    return includeDrafts ? local : local.filter((item) => item.status === 'Live');
+    return includeDrafts ? local : local.filter((item) => item.status !== 'Draft');
 }
 
 export async function fetchCollectionById(id) {
