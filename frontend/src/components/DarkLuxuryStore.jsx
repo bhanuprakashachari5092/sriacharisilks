@@ -8,6 +8,11 @@ import {
     SlidersHorizontal,
     ArrowUpRight,
     CheckCircle2,
+    ChevronLeft,
+    ChevronRight,
+    Sparkles,
+    ShieldCheck,
+    Truck,
     X
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -50,6 +55,20 @@ const DarkLuxuryStore = () => {
     const [priceFilter, setPriceFilter] = useState('all');
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     const [quickViewProduct, setQuickViewProduct] = useState(null);
+    const [quickViewImageIndex, setQuickViewImageIndex] = useState(0);
+
+    useEffect(() => {
+        setQuickViewImageIndex(0);
+    }, [quickViewProduct?.id]);
+
+    useEffect(() => {
+        if (!quickViewProduct) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setQuickViewProduct(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [quickViewProduct]);
 
     const filteredProducts = useMemo(() => {
         const priceObj = PRICE_FILTERS.find((p) => p.id === priceFilter) || PRICE_FILTERS[0];
@@ -287,6 +306,7 @@ const DarkLuxuryStore = () => {
                                                     alt={product.name}
                                                     loading="lazy"
                                                     decoding="async"
+                                                    referrerPolicy="no-referrer"
                                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                                 />
                                                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-transparent to-transparent opacity-70" />
@@ -364,6 +384,7 @@ const DarkLuxuryStore = () => {
                                         <img
                                             src={previewImages[0] || '/images/hero_saree_1773046351760.png'}
                                             alt={previewProduct.name}
+                                            referrerPolicy="no-referrer"
                                             className="w-full h-full object-cover"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-[#1E1817] via-transparent to-transparent" />
@@ -427,76 +448,196 @@ const DarkLuxuryStore = () => {
                 </div>
             </div>
 
-            {/* Quick View Modal */}
+            {/* Full-Screen Product Showcase Modal */}
             <AnimatePresence>
-                {quickViewProduct && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setQuickViewProduct(null)}
-                        className="fixed inset-0 z-[75] bg-charcoal/85 backdrop-blur-md flex items-center justify-center p-4"
-                    >
-                        <motion.div
-                            initial={{ scale: 0.95, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.95, opacity: 0 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="bg-[#1E1817] border border-gold/30 rounded-2xl max-w-3xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-2 text-ivory shadow-2xl relative"
-                        >
-                            <button
-                                onClick={() => setQuickViewProduct(null)}
-                                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-charcoal/80 text-ivory hover:text-gold flex items-center justify-center cursor-pointer"
-                            >
-                                <X size={18} />
-                            </button>
+                {quickViewProduct && (() => {
+                    const qImages = getProductImages(quickViewProduct);
+                    const gallery = qImages.length > 0 ? qImages : ['/images/hero_saree_1773046351760.png'];
+                    const activeImg = gallery[quickViewImageIndex] || gallery[0];
+                    const qColor = inferProductColor(quickViewProduct);
+                    const qWishlisted = isWishlisted(quickViewProduct.id);
 
-                            <div className="aspect-[3/4] bg-charcoal">
-                                <img
-                                    src={getProductImages(quickViewProduct)[0] || '/images/hero_saree_1773046351760.png'}
-                                    alt={quickViewProduct.name}
-                                    className="w-full h-full object-cover"
-                                />
+                    return (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[80] w-screen h-screen bg-[#120E0D] text-ivory overflow-y-auto"
+                        >
+                            {/* Sticky Top Bar */}
+                            <div className="sticky top-0 z-20 bg-[#120E0D]/90 backdrop-blur-md border-b border-gold/20 px-6 py-4 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <span className="px-3 py-1 rounded-full bg-maroon border border-gold/40 text-[10px] font-bold uppercase tracking-widest text-gold">
+                                        {quickViewProduct.status === 'Live' ? 'In Stock' : quickViewProduct.status || 'Available'}
+                                    </span>
+                                    <span className="text-xs uppercase tracking-[0.25em] text-ivory/60 hidden sm:inline">
+                                        {quickViewProduct.category || 'Heritage Silk'} {quickViewProduct.sno ? `• S.No ${quickViewProduct.sno}` : ''}
+                                    </span>
+                                </div>
+                                <button
+                                    onClick={() => setQuickViewProduct(null)}
+                                    className="px-4 py-2 rounded-full bg-charcoal border border-gold/35 text-ivory hover:bg-gold hover:text-charcoal flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                                >
+                                    <span>Close</span>
+                                    <X size={16} />
+                                </button>
                             </div>
 
-                            <div className="p-8 flex flex-col justify-between space-y-6">
-                                <div className="space-y-3">
-                                    <span className="text-[10px] font-bold uppercase tracking-[0.35em] text-gold">
-                                        {quickViewProduct.category}
-                                    </span>
-                                    <h3 className="font-heading text-3xl text-ivory">{quickViewProduct.name}</h3>
-                                    <p className="text-2xl font-heading text-gold font-bold">
-                                        ₹ {Number(quickViewProduct.cost || 0).toLocaleString('en-IN')}
-                                    </p>
-                                    <p className="text-xs text-ivory/75 leading-relaxed pt-2">
-                                        {quickViewProduct.description || 'Authentic handwoven silk saree with pure zari work.'}
-                                    </p>
+                            {/* Full-Screen 2-Column Content */}
+                            <div className="lux-container py-8 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                                {/* Left: Large Multi-Image Gallery */}
+                                <div className="lg:col-span-6 space-y-4">
+                                    <div className="relative aspect-[3/4] max-h-[72vh] w-full rounded-2xl overflow-hidden bg-charcoal border border-gold/30 shadow-2xl">
+                                        <img
+                                            src={activeImg}
+                                            alt={quickViewProduct.name}
+                                            referrerPolicy="no-referrer"
+                                            className="w-full h-full object-cover"
+                                        />
+                                        {gallery.length > 1 && (
+                                            <>
+                                                <button
+                                                    onClick={() => setQuickViewImageIndex((i) => (i === 0 ? gallery.length - 1 : i - 1))}
+                                                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-charcoal/80 border border-gold/30 text-ivory hover:text-gold flex items-center justify-center cursor-pointer"
+                                                >
+                                                    <ChevronLeft size={20} />
+                                                </button>
+                                                <button
+                                                    onClick={() => setQuickViewImageIndex((i) => (i === gallery.length - 1 ? 0 : i + 1))}
+                                                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-charcoal/80 border border-gold/30 text-ivory hover:text-gold flex items-center justify-center cursor-pointer"
+                                                >
+                                                    <ChevronRight size={20} />
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    {gallery.length > 1 && (
+                                        <div className="flex gap-3 overflow-x-auto pb-1">
+                                            {gallery.map((imgUrl, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => setQuickViewImageIndex(idx)}
+                                                    className={`w-16 h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${
+                                                        quickViewImageIndex === idx ? 'border-gold scale-105' : 'border-transparent opacity-60 hover:opacity-100'
+                                                    }`}
+                                                >
+                                                    <img src={imgUrl} alt={`Angle ${idx + 1}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
 
-                                <div className="space-y-3">
-                                    <button
-                                        onClick={() => {
-                                            addToCart(quickViewProduct);
-                                            setQuickViewProduct(null);
-                                        }}
-                                        className="w-full py-3.5 bg-gold text-charcoal rounded-lg text-xs font-bold uppercase tracking-[0.2em] hover:bg-ivory transition-colors cursor-pointer"
-                                    >
-                                        Add to Cart
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setQuickViewProduct(null);
-                                            navigate(`/product/${quickViewProduct.id}`);
-                                        }}
-                                        className="w-full py-3 border border-gold/40 text-gold rounded-lg text-[10px] font-bold uppercase tracking-widest hover:bg-gold/10 cursor-pointer"
-                                    >
-                                        View Full Details
-                                    </button>
+                                {/* Right: Full Description & All Features */}
+                                <div className="lg:col-span-6 space-y-8">
+                                    <div className="space-y-3 border-b border-gold/15 pb-6">
+                                        <span className="text-[11px] font-bold uppercase tracking-[0.35em] text-[#D8BE86] block">
+                                            {quickViewProduct.category || 'Exclusive Silk'} • Palette: {qColor}
+                                        </span>
+                                        <h2 className="font-heading text-4xl md:text-5xl text-ivory leading-tight uppercase">
+                                            {quickViewProduct.name}
+                                        </h2>
+                                        <div className="flex items-baseline gap-4 pt-2">
+                                            <span className="text-3xl md:text-4xl font-heading text-gold font-bold">
+                                                ₹ {Number(quickViewProduct.cost || 0).toLocaleString('en-IN')}
+                                            </span>
+                                            <span className="text-xs text-emerald-300 font-semibold uppercase tracking-widest flex items-center gap-1.5">
+                                                <CheckCircle2 size={14} />
+                                                Ready to Ship
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Full Description */}
+                                    <div className="space-y-3">
+                                        <h3 className="text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
+                                            Full Description
+                                        </h3>
+                                        <p className="text-sm md:text-base text-ivory/85 leading-relaxed font-light">
+                                            {quickViewProduct.description ||
+                                                'Masterfully handwoven pure mulberry silk saree featuring authentic antique gold zari craftsmanship, rich border detailing, and an intricately designed pallu created for weddings, festivals, and heirloom occasions.'}
+                                        </p>
+                                    </div>
+
+                                    {/* Features & Specifications */}
+                                    <div className="space-y-4">
+                                        <h3 className="text-[11px] font-bold uppercase tracking-[0.3em] text-gold">
+                                            Saree Features & Specifications
+                                        </h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                                            <div className="p-4 rounded-xl bg-[#1E1817] border border-gold/20 flex items-start gap-3">
+                                                <Sparkles size={16} className="text-gold shrink-0 mt-0.5" />
+                                                <div>
+                                                    <strong className="text-ivory block">100% Pure Mulberry Silk</strong>
+                                                    <span className="text-ivory/65">Authentic handloom weave with natural silk lustre</span>
+                                                </div>
+                                            </div>
+                                            <div className="p-4 rounded-xl bg-[#1E1817] border border-gold/20 flex items-start gap-3">
+                                                <ShieldCheck size={16} className="text-gold shrink-0 mt-0.5" />
+                                                <div>
+                                                    <strong className="text-ivory block">Pure Antique Gold Zari</strong>
+                                                    <span className="text-ivory/65">Traditional korvai border & ornate brocade pallu</span>
+                                                </div>
+                                            </div>
+                                            <div className="p-4 rounded-xl bg-[#1E1817] border border-gold/20 flex items-start gap-3">
+                                                <CheckCircle2 size={16} className="text-gold shrink-0 mt-0.5" />
+                                                <div>
+                                                    <strong className="text-ivory block">Includes Blouse Piece</strong>
+                                                    <span className="text-ivory/65">6.2m total length (5.35m saree + 0.85m unstitched blouse)</span>
+                                                </div>
+                                            </div>
+                                            <div className="p-4 rounded-xl bg-[#1E1817] border border-gold/20 flex items-start gap-3">
+                                                <Truck size={16} className="text-gold shrink-0 mt-0.5" />
+                                                <div>
+                                                    <strong className="text-ivory block">Complimentary Shipping</strong>
+                                                    <span className="text-ivory/65">Express insured delivery & WhatsApp order support</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Actions */}
+                                    <div className="pt-4 space-y-3">
+                                        <div className="flex gap-3">
+                                            <button
+                                                onClick={() => {
+                                                    addToCart(quickViewProduct);
+                                                    setQuickViewProduct(null);
+                                                }}
+                                                className="flex-1 py-4 bg-gold text-charcoal rounded-xl text-xs font-bold uppercase tracking-[0.22em] hover:bg-ivory transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                                            >
+                                                <ShoppingBag size={16} />
+                                                Add to Cart
+                                            </button>
+                                            <button
+                                                onClick={() => toggleWishlist(quickViewProduct)}
+                                                className={`px-5 py-4 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                                                    qWishlisted
+                                                        ? 'bg-maroon border-gold text-gold'
+                                                        : 'border-gold/35 text-ivory hover:border-gold hover:text-gold'
+                                                }`}
+                                                aria-label="Toggle wishlist"
+                                            >
+                                                <Heart size={18} fill={qWishlisted ? 'currentColor' : 'none'} />
+                                            </button>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                setQuickViewProduct(null);
+                                                navigate(`/product/${quickViewProduct.id}`);
+                                            }}
+                                            className="w-full py-3.5 border border-gold/40 text-gold rounded-xl text-[11px] font-bold uppercase tracking-[0.22em] hover:bg-gold/10 flex items-center justify-center gap-2 cursor-pointer"
+                                        >
+                                            <span>Open Product Page & Order via WhatsApp</span>
+                                            <ArrowUpRight size={15} />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </motion.div>
-                    </motion.div>
-                )}
+                    );
+                })()}
             </AnimatePresence>
         </section>
     );
