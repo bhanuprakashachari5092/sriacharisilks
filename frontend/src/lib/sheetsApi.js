@@ -2,7 +2,7 @@ const LOCAL_COLLECTIONS_KEY = 'sri_achari_local_collections';
 const LOCAL_BOOKINGS_KEY = 'sri_achari_local_bookings';
 const SHEETS_URL_KEY = 'sri_achari_sheets_url';
 const DEFAULT_SHEETS_WEBAPP_URL =
-    'https://script.google.com/macros/s/AKfycbyAeK43NpWn4OcO9DLPsxLsjMUsGGLUxRZIBDldTWzIl5YZN8O1nvUkqjqv4BSku4ugeg/exec';
+    'https://script.google.com/macros/s/AKfycby04FRXvZx5zKm11lH3mGqaZ2C8fJgoLT4YIPqbIvCm-L-lIQyJA-QSkyp6pl-fDW9FIA/exec';
 
 export const getSheetsWebAppUrl = () => {
     const envUrl = import.meta.env.VITE_GSHEETS_WEBAPP_URL;
