@@ -75,7 +75,7 @@ const Footer = () => {
                     <h4 className="text-[12px] tracking-[0.3em] font-extrabold uppercase text-gold">The Atelier</h4>
                     <div className="space-y-6 text-cream/70 text-sm font-light">
                         <a 
-                            href="https://www.google.com/maps/search/?api=1&query=Dharmavaram+Andhra+Pradesh+India" 
+                            href="https://maps.app.goo.gl/CQaD8wtft7ibHtbc8" 
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="flex flex-col lg:flex-row items-center gap-4 hover:text-white transition-colors group"
@@ -83,16 +83,19 @@ const Footer = () => {
                             <MapPin size={18} className="text-gold shrink-0 group-hover:scale-110 transition-transform" />
                             <p>Dharmavaram Silk Market,<br/>Dharmavaram, Andhra Pradesh, India</p>
                         </a>
-                        <div className="flex flex-col lg:flex-row items-center gap-4">
-                            <Phone size={18} className="text-gold shrink-0" />
-                            <p>+91 (800) 123-4567</p>
-                        </div>
                         <a 
-                            href="mailto:kh2kgaming@gmail.com"
+                            href="tel:+919121397095"
+                            className="flex flex-col lg:flex-row items-center gap-4 hover:text-white transition-colors group"
+                        >
+                            <Phone size={18} className="text-gold shrink-0 group-hover:scale-110 transition-transform" />
+                            <p>+91 91213 97095</p>
+                        </a>
+                        <a 
+                            href="mailto:sriacharis@gmail.com"
                             className="flex flex-col lg:flex-row items-center gap-4 hover:text-white transition-colors group"
                         >
                             <Mail size={18} className="text-gold shrink-0 group-hover:scale-110 transition-transform" />
-                            <p>kh2kgaming@gmail.com</p>
+                            <p>sriacharis@gmail.com</p>
                         </a>
                     </div>
                 </div>
