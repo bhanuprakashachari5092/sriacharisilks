@@ -32,6 +32,14 @@ function App() {
               <Route path="/collections" element={<CollectionsPage />} />
               <Route path="/collections/:category" element={<CategoryPage />} />
               <Route path="/product/:id" element={<ProductPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route
                 path="/admin/dashboard"
