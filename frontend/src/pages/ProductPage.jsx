@@ -39,17 +39,17 @@ const ProductPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-cream pt-32 pb-24 flex items-center justify-center">
-                <div className="w-12 h-12 border-4 border-gold border-t-transparent rounded-full animate-spin"></div>
+            <div className="min-h-screen bg-[#120E0D] pt-28 pb-24 flex items-center justify-center">
+                <div className="w-12 h-12 border-4 border-[#D8BE86] border-t-transparent rounded-full animate-spin"></div>
             </div>
         );
     }
 
     if (!product) {
         return (
-            <div className="min-h-screen bg-cream pt-32 pb-24 flex flex-col items-center justify-center text-center px-4">
-                <h2 className="text-3xl font-heading text-dark mb-4">Product Not Found</h2>
-                <button onClick={() => navigate('/collections')} className="text-maroon underline font-bold uppercase text-xs tracking-widest">
+            <div className="min-h-screen bg-[#120E0D] text-ivory pt-28 pb-24 flex flex-col items-center justify-center text-center px-4">
+                <h2 className="text-3xl font-heading text-ivory mb-4">Product Not Found</h2>
+                <button onClick={() => navigate('/collections')} className="glass-pill px-6 py-3 rounded-full text-[#D8BE86] font-bold uppercase text-xs tracking-widest cursor-pointer">
                     Return to Collections
                 </button>
             </div>
@@ -123,20 +123,29 @@ const ProductPage = () => {
     };
 
     return (
-        <div className="pt-32 pb-24 min-h-screen bg-white">
-            <div className="lux-container max-w-7xl mx-auto">
+        <div className="pt-14 pb-28 min-h-screen bg-[#120E0D] text-ivory relative overflow-hidden">
+            {/* Ambient Royal Maroon & Gold Glow */}
+            <div
+                className="absolute inset-0 pointer-events-none opacity-40"
+                style={{
+                    backgroundImage:
+                        'radial-gradient(circle at 20% 20%, rgba(82, 18, 29, 0.55), transparent 50%), radial-gradient(circle at 80% 75%, rgba(176, 138, 69, 0.14), transparent 50%)'
+                }}
+            />
+
+            <div className="lux-container max-w-7xl mx-auto relative z-10">
                 <button 
                     onClick={() => navigate(-1)}
-                    className="inline-flex items-center gap-2 text-dark/70 hover:text-maroon transition-colors text-xs font-bold uppercase tracking-[0.2em] mb-12 group"
+                    className="glass-pill px-4 py-2 rounded-full inline-flex items-center gap-2 text-[#D8BE86] hover:text-ivory transition-colors text-[10px] font-bold uppercase tracking-[0.25em] mb-10 group cursor-pointer"
                 >
-                    <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+                    <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
                     Back
                 </button>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
                     {/* Image Slider Gallery */}
-                    <div className="space-y-6">
-                        <div className="relative aspect-[3/4] bg-cream rounded-2xl overflow-hidden group shadow-lux border border-gold/10">
+                    <div className="space-y-5">
+                        <div className="relative aspect-[3/4] bg-charcoal rounded-2xl overflow-hidden group shadow-2xl border border-[#D8BE86]/30">
                             <AnimatePresence mode="wait">
                                 <motion.img
                                     key={currentImageIndex}
@@ -210,72 +219,72 @@ const ProductPage = () => {
                     </div>
 
                     {/* Product Details */}
-                    <div className="flex flex-col justify-center py-10 lg:py-0">
+                    <div className="glass-panel rounded-2xl p-6 sm:p-10 flex flex-col justify-center">
                         <motion.div 
-                            initial={{ opacity: 0, y: 30 }}
+                            initial={{ opacity: 0, y: 24 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.2 }}
-                            className="space-y-8"
+                            transition={{ duration: 0.7, delay: 0.1 }}
+                            className="space-y-7"
                         >
-                            <div className="space-y-4">
+                            <div className="space-y-3">
                                 <motion.span 
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    transition={{ delay: 0.5 }}
-                                    className="text-[10px] font-bold tracking-[0.5em] uppercase text-gold"
+                                    transition={{ delay: 0.3 }}
+                                    className="text-[10px] font-bold tracking-[0.45em] uppercase text-[#D8BE86] block"
                                 >
-                                    {product.category || 'Exclusive'}
+                                    {product.category || 'Exclusive'} {product.sno ? `• S.No ${product.sno}` : ''}
                                 </motion.span>
-                                <h1 className="text-4xl md:text-6xl font-heading font-bold text-maroon leading-tight tracking-wide uppercase">
+                                <h1 className="text-3xl sm:text-4xl md:text-5xl font-heading font-bold text-ivory leading-tight tracking-wide uppercase">
                                     {product.name}
                                 </h1>
-                                <p className="text-3xl font-light tracking-widest text-dark/80 font-heading">
+                                <p className="text-3xl font-bold tracking-wider text-[#D8BE86] font-heading">
                                     ₹ {Number(product.cost).toLocaleString('en-IN')}
                                 </p>
                             </div>
 
-                            <div className="luxury-divider lg:mx-0"></div>
+                            <div className="w-20 h-[1.5px] bg-gradient-to-r from-[#D8BE86] to-transparent"></div>
 
-                            <div className="space-y-6 text-dark/70 font-light leading-relaxed">
-                                <p className="text-base text-justify font-body">
+                            <div className="space-y-5 text-ivory/80 font-light leading-relaxed">
+                                <p className="text-sm sm:text-base font-body">
                                     {product.description || "Experience the epitome of luxury with this exquisite masterpiece. Crafted with precision and dedication, it represents centuries of tradition blended with contemporary aesthetic. Perfect for your momentous occasions."}
                                 </p>
                                 
-                                <ul className="space-y-3 pt-4 text-[13px] tracking-wide font-bold uppercase text-dark/60 opacity-90">
-                                    <li className="flex items-center gap-4">
-                                        <div className="w-1 h-1 rounded-full bg-gold"></div>
-                                        <span>100% Authentic Material</span>
+                                <ul className="space-y-3 pt-3 text-xs tracking-wider font-semibold uppercase text-ivory/75">
+                                    <li className="flex items-center gap-3">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-[#D8BE86]"></div>
+                                        <span>100% Authentic Pure Mulberry Silk</span>
                                     </li>
-                                    <li className="flex items-center gap-4">
-                                        <div className="w-1 h-1 rounded-full bg-gold"></div>
-                                        <span>Includes Unstitched Blouse Piece</span>
+                                    <li className="flex items-center gap-3">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-[#D8BE86]"></div>
+                                        <span>Includes Unstitched Matching Blouse Piece</span>
                                     </li>
-                                    <li className="flex items-center gap-4">
-                                        <div className="w-1 h-1 rounded-full bg-gold"></div>
-                                        <span>Premium Quality Assured</span>
+                                    <li className="flex items-center gap-3">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-[#D8BE86]"></div>
+                                        <span>Antique Gold Zari Quality Assured</span>
                                     </li>
                                 </ul>
                             </div>
 
-                            <div className="pt-8 space-y-4">
+                            <div className="pt-4 space-y-4">
                                 <div className="flex flex-col sm:flex-row gap-3 w-full">
                                     <button
                                         onClick={handleBuyNow}
-                                        className="flex-1 py-4 px-8 bg-maroon hover:bg-maroon-dark text-white rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer"
+                                        className="flex-1 py-4 px-8 bg-[#D8BE86] hover:bg-ivory text-charcoal rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 shadow-xl cursor-pointer"
                                     >
                                         <Send size={15} />
                                         <span>Buy Now</span>
                                     </button>
                                     <button
                                         onClick={() => addToCart(product)}
-                                        className="flex-1 py-4 px-8 border-2 border-maroon text-maroon hover:bg-maroon hover:text-white rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer"
+                                        className="flex-1 py-4 px-8 glass-pill text-ivory hover:border-[#D8BE86] hover:text-[#D8BE86] rounded-xl font-bold uppercase tracking-[0.22em] text-xs flex items-center justify-center gap-3 transition-all duration-300 cursor-pointer"
                                     >
                                         <ShoppingBag size={15} />
                                         <span>Add to Cart</span>
                                     </button>
                                 </div>
                                 
-                                <p className="text-center text-[10px] uppercase tracking-widest font-bold text-dark/50 pt-1">
+                                <p className="text-center text-[10px] uppercase tracking-widest font-bold text-ivory/50 pt-1">
                                     Complimentary express shipping on this order
                                 </p>
                             </div>

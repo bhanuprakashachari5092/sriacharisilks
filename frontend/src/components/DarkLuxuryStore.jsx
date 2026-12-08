@@ -130,9 +130,17 @@ const DarkLuxuryStore = () => {
     return (
         <section
             id="store"
-            className="py-24 bg-[#171312] text-ivory border-t border-gold/15 relative"
+            className="py-24 bg-[#140F0E] text-ivory border-t border-gold/15 relative overflow-hidden"
         >
-            <div className="lux-container">
+            {/* Ambient Royal Maroon & Gold Glass Backdrop */}
+            <div
+                className="absolute inset-0 pointer-events-none opacity-45"
+                style={{
+                    backgroundImage:
+                        'radial-gradient(circle at 18% 22%, rgba(82, 18, 29, 0.55), transparent 48%), radial-gradient(circle at 82% 75%, rgba(176, 138, 69, 0.16), transparent 48%)'
+                }}
+            />
+            <div className="lux-container relative z-10">
                 {/* Section Header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-8 border-b border-gold/15">
                     <div>
@@ -162,7 +170,7 @@ const DarkLuxuryStore = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     {/* LEFT SIDEBAR */}
                     <aside
-                        className={`lg:col-span-3 bg-[#1E1817] border border-gold/20 rounded-2xl p-6 space-y-8 ${
+                        className={`lg:col-span-3 glass-panel rounded-2xl p-6 space-y-8 ${
                             mobileFiltersOpen ? 'block' : 'hidden lg:block'
                         }`}
                     >
@@ -294,10 +302,10 @@ const DarkLuxuryStore = () => {
                                             layout
                                             whileHover={{ y: -4 }}
                                             onClick={() => setSelectedProduct(product)}
-                                            className={`group rounded-2xl overflow-hidden bg-[#1E1817] transition-all duration-300 cursor-pointer border ${
+                                            className={`group rounded-2xl overflow-hidden glass-card transition-all duration-300 cursor-pointer ${
                                                 isSelected
-                                                    ? 'border-gold shadow-[0_0_25px_rgba(176,138,69,0.22)]'
-                                                    : 'border-gold/15 hover:border-gold/50'
+                                                    ? 'border-[#D8BE86] shadow-[0_0_28px_rgba(216,190,134,0.25)]'
+                                                    : 'hover:border-[#D8BE86]/55'
                                             }`}
                                         >
                                             <div className="relative aspect-[3/4] overflow-hidden bg-charcoal">
@@ -378,7 +386,7 @@ const DarkLuxuryStore = () => {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -12 }}
                                     transition={{ duration: 0.3 }}
-                                    className="bg-[#1E1817] border border-gold/30 rounded-2xl overflow-hidden shadow-2xl"
+                                    className="glass-panel rounded-2xl overflow-hidden"
                                 >
                                     <div className="relative aspect-[4/4.3] bg-charcoal overflow-hidden">
                                         <img
