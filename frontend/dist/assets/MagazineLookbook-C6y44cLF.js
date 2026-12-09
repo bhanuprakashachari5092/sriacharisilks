@@ -1,4 +1,4 @@
-import{j as e,A as C,m as _}from"./motion-gsap-YHB7lHsW.js";import{u as E,r as i}from"./react-vendor-rP44zqRW.js";import{j as N,u as A,w as B,S as M,C as D}from"./index-B4mNnCui.js";import{C as $}from"./chevron-left-BtNe3AN5.js";import{A as x}from"./arrow-up-right-D9qna5ed.js";/**
+import{j as e,A as C,m as _}from"./motion-gsap-YHB7lHsW.js";import{u as E,r as i}from"./react-vendor-rP44zqRW.js";import{j as N,u as A,w as B,S as M,C as D}from"./index-B2pAfcWx.js";import{C as $}from"./chevron-left-COAeLV1J.js";import{A as x}from"./arrow-up-right-BEdjo-Zh.js";/**
  * @license lucide-react v1.21.0 - ISC
  *
  * This source code is licensed under the ISC license.

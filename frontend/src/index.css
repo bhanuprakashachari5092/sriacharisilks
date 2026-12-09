@@ -46,6 +46,9 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   * {
@@ -83,10 +86,14 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    color: var(--color-maroon);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.02em;
+    color: var(--color-ivory);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.025em;
+  }
+
+  img {
+    image-rendering: auto;
   }
 
   p {

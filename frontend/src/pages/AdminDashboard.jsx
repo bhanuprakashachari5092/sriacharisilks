@@ -25,14 +25,14 @@ const normalizeImageUrl = (rawUrl) => {
     // Match /file/d/FILE_ID/...
     const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (fileMatch && fileMatch[1]) {
-        return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1600`;
+        return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w2000`;
     }
 
     // Match ?id=FILE_ID or &id=FILE_ID (open?id=, uc?id=, thumbnail?id=)
     if (url.includes('drive.google.com')) {
         const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
         if (idMatch && idMatch[1]) {
-            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
+            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w2000`;
         }
     }
 

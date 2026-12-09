@@ -16,7 +16,18 @@ export const getProductImages = (product) => {
     if (!product) return [];
     const raw = product.image || product.img || '';
     if (!raw || typeof raw !== 'string') return [];
-    return raw.split(',').map((u) => u.trim()).filter(Boolean);
+    return raw
+        .split(',')
+        .map((u) => {
+            const trimmed = u.trim();
+            if (!trimmed) return '';
+            // Upgrade Drive thumbnail width to w2000 for crisp high-res display
+            if (trimmed.includes('drive.google.com/thumbnail') && trimmed.includes('sz=w')) {
+                return trimmed.replace(/sz=w\d+/, 'sz=w2000');
+            }
+            return trimmed;
+        })
+        .filter(Boolean);
 };
 
 export const inferProductColor = (product) => {
