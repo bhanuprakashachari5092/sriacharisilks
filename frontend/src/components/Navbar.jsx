@@ -64,10 +64,10 @@ const Navbar = () => {
 
       {/* Main Frosted Glass Navbar */}
       <nav
-        className={`transition-all duration-300 border-b border-[#D8BE86]/20 text-ivory ${
+        className={`transition-all duration-300 border-b border-[#D8BE86]/20 text-ivory transform-gpu ${
           scrolled
-            ? 'bg-[#140F0E]/82 backdrop-blur-2xl py-3 shadow-[0_12px_40px_rgba(0,0,0,0.55)]'
-            : 'bg-[#171312]/72 backdrop-blur-xl py-4'
+            ? 'bg-[#140F0E]/88 backdrop-blur-md py-3 shadow-[0_12px_40px_rgba(0,0,0,0.55)]'
+            : 'bg-[#171312]/78 backdrop-blur-md py-4'
         }`}
       >
         <div className="lux-container flex items-center justify-between gap-4">

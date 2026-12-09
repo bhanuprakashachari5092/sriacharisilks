@@ -151,21 +151,21 @@ const MagazineLookbook = () => {
 
     const pageFlipVariants = {
         enter: (dir) => ({
-            rotateY: dir > 0 ? 55 : -55,
+            x: dir > 0 ? 32 : -32,
             opacity: 0,
-            scale: 0.96
+            scale: 0.985
         }),
         center: {
-            rotateY: 0,
+            x: 0,
             opacity: 1,
             scale: 1,
-            transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] }
+            transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
         },
         exit: (dir) => ({
-            rotateY: dir > 0 ? -55 : 55,
+            x: dir > 0 ? -32 : 32,
             opacity: 0,
-            scale: 0.96,
-            transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+            scale: 0.985,
+            transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
         })
     };
 
@@ -232,13 +232,9 @@ const MagazineLookbook = () => {
                 {/* Open Magazine on Marble Table */}
                 <div
                     className="relative mx-auto max-w-6xl"
-                    style={{ perspective: '2000px' }}
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
                 >
-                    {/* Table shadow under the open book */}
-                    <div className="absolute -inset-4 bg-black/70 blur-2xl rounded-3xl pointer-events-none" />
-
                     <AnimatePresence mode="wait" custom={direction}>
                         <motion.div
                             key={spread.id}
@@ -247,8 +243,7 @@ const MagazineLookbook = () => {
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            style={{ transformStyle: 'preserve-3d' }}
-                            className="relative grid grid-cols-1 md:grid-cols-2 bg-ivory text-charcoal rounded-2xl overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.75)] border border-gold/30"
+                            className="relative grid grid-cols-1 md:grid-cols-2 bg-ivory text-charcoal rounded-2xl overflow-hidden shadow-[0_24px_65px_rgba(0,0,0,0.72)] border border-gold/30 transform-gpu"
                         >
                             {/* Center Book Spine Shadow (Desktop) */}
                             <div className="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-black/15 via-black/30 to-black/15 pointer-events-none z-20" />
