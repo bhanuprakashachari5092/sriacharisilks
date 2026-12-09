@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, Search, Heart, ShoppingBag, Sparkles } from 'lucide-react';
+import { Menu, X, ChevronDown, ChevronRight, Search, Heart, ShoppingBag, Sparkles, Phone } from 'lucide-react';
 import { productCategories } from '../data/products';
 import { useStore } from '../context/StoreContext';
 
@@ -11,7 +11,6 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const isAdmin = sessionStorage.getItem('adminAuthenticated') === 'true';
 
   const {
     wishlist,
@@ -45,12 +44,6 @@ const Navbar = () => {
     hidden: { opacity: 0, y: 8, scale: 0.98 },
     visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: 'easeOut' } },
     exit: { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.16, ease: 'easeIn' } }
-  };
-
-  const mobileMenuVariants = {
-    hidden: { opacity: 0, height: 0 },
-    visible: { opacity: 1, height: 'auto', transition: { duration: 0.35, ease: 'easeInOut' } },
-    exit: { opacity: 0, height: 0, transition: { duration: 0.25, ease: 'easeInOut' } }
   };
 
   return (
@@ -234,31 +227,11 @@ const Navbar = () => {
               )}
             </button>
 
-            {location.pathname !== '/' && (
-              <div className="hidden md:flex ml-1">
-                {!isAdmin ? (
-                  <Link
-                    to="/admin/login"
-                    className="px-4 py-2 glass-pill text-[#D8BE86] text-[10px] font-bold tracking-[0.2em] uppercase rounded-full hover:bg-[#D8BE86] hover:text-charcoal transition-all duration-300"
-                  >
-                    Admin
-                  </Link>
-                ) : (
-                  <Link
-                    to="/admin/dashboard"
-                    className="px-4 py-2 bg-maroon border border-[#D8BE86]/50 text-[#D8BE86] text-[10px] font-bold tracking-[0.2em] uppercase rounded-full hover:bg-[#D8BE86] hover:text-charcoal transition-all duration-300"
-                  >
-                    Dashboard
-                  </Link>
-                )}
-              </div>
-            )}
-
             {/* Mobile Menu Toggle */}
             <div className="lg:hidden">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="glass-pill p-2 rounded-full text-[#D8BE86] focus:outline-none cursor-pointer"
+                className="glass-pill p-2.5 rounded-full text-[#D8BE86] focus:outline-none cursor-pointer"
                 aria-label="Toggle Menu"
               >
                 {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -266,54 +239,112 @@ const Navbar = () => {
             </div>
           </div>
         </div>
+      </nav>
 
-        {/* Mobile Glassmorphic Drawer */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
+      {/* Pro Full-Height Mobile Glassmorphic Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="lg:hidden fixed inset-0 z-[65] bg-charcoal/80 backdrop-blur-md flex justify-end"
+          >
             <motion.div
-              variants={mobileMenuVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="lg:hidden bg-[#171312]/95 backdrop-blur-2xl border-t border-[#D8BE86]/20 overflow-hidden"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm bg-[#140F0E]/92 backdrop-blur-xl border-l border-[#D8BE86]/25 h-full flex flex-col text-ivory shadow-[0_0_80px_rgba(0,0,0,0.85)]"
             >
-              <div className="px-6 py-6 flex flex-col gap-4">
-                <Link
-                  to="/"
+              {/* Drawer Header */}
+              <div className="px-6 py-5 bg-gradient-to-r from-[#351018]/85 via-[#52121D]/70 to-transparent border-b border-[#D8BE86]/20 flex items-center justify-between">
+                <div>
+                  <span className="text-[9px] uppercase tracking-[0.35em] text-[#D8BE86] font-bold block">
+                    The Art of Timeless Silk
+                  </span>
+                  <span className="font-heading text-xl text-ivory tracking-[0.18em] uppercase font-bold">
+                    Sri Achari <span className="text-[#D8BE86] italic font-light">Silks</span>
+                  </span>
+                </div>
+                <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-sm tracking-[0.2em] font-heading font-bold text-ivory uppercase border-b border-gold/10 pb-3 hover:text-[#D8BE86]"
+                  className="glass-pill p-2 rounded-full text-ivory/80 hover:text-[#D8BE86] cursor-pointer"
+                  aria-label="Close Menu"
                 >
-                  Home
-                </Link>
-                <Link
-                  to="/collections"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-sm tracking-[0.2em] font-heading font-bold text-ivory uppercase border-b border-gold/10 pb-3 hover:text-[#D8BE86]"
-                >
-                  All Collections
-                </Link>
-                <button
-                  onClick={() => scrollToSection('lookbook')}
-                  className="text-left text-sm tracking-[0.2em] font-heading font-bold text-ivory uppercase border-b border-gold/10 pb-3 hover:text-[#D8BE86]"
-                >
-                  The Silk Chronicle
+                  <X size={18} />
                 </button>
-                <button
-                  onClick={() => scrollToSection('store', 'All')}
-                  className="text-left text-sm tracking-[0.2em] font-heading font-bold text-ivory uppercase border-b border-gold/10 pb-3 hover:text-[#D8BE86]"
-                >
-                  Boutique Store
-                </button>
-                <button
-                  onClick={() => scrollToSection('store', 'Bridal')}
-                  className="text-left text-sm tracking-[0.2em] font-heading font-bold text-ivory uppercase border-b border-gold/10 pb-3 hover:text-[#D8BE86]"
-                >
-                  Bridal Collection
-                </button>
+              </div>
 
-                <div className="flex flex-col gap-3 pt-1">
-                  <span className="text-[10px] tracking-[0.3em] font-bold text-[#D8BE86] uppercase">By Weave</span>
-                  <div className="flex flex-wrap gap-2">
+              {/* Drawer Body */}
+              <div className="flex-1 overflow-y-auto px-6 py-6 space-y-7">
+                {/* Quick Actions */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsSearchOpen(true);
+                    }}
+                    className="glass-card py-3 rounded-xl flex flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ivory/85 hover:text-[#D8BE86] cursor-pointer"
+                  >
+                    <Search size={16} className="text-[#D8BE86]" />
+                    <span>Search</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsWishlistOpen(true);
+                    }}
+                    className="glass-card py-3 rounded-xl flex flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ivory/85 hover:text-[#D8BE86] cursor-pointer"
+                  >
+                    <Heart size={16} className="text-[#D8BE86]" />
+                    <span>Wishlist ({wishlist.length})</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsCartOpen(true);
+                    }}
+                    className="glass-card py-3 rounded-xl flex flex-col items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ivory/85 hover:text-[#D8BE86] cursor-pointer"
+                  >
+                    <ShoppingBag size={16} className="text-[#D8BE86]" />
+                    <span>Bag ({cartCount})</span>
+                  </button>
+                </div>
+
+                {/* Primary Navigation */}
+                <div className="space-y-2">
+                  <span className="text-[10px] tracking-[0.35em] font-bold text-[#D8BE86] uppercase block mb-2">
+                    Explore
+                  </span>
+                  {[
+                    { label: 'Home', action: () => { setIsMobileMenuOpen(false); navigate('/'); } },
+                    { label: 'All Collections', action: () => { setIsMobileMenuOpen(false); navigate('/collections'); } },
+                    { label: 'The Silk Chronicle', action: () => scrollToSection('lookbook') },
+                    { label: 'Boutique Store', action: () => scrollToSection('store', 'All') },
+                    { label: 'Bridal Collection', action: () => scrollToSection('store', 'Bridal') }
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      onClick={item.action}
+                      className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl glass-card hover:border-[#D8BE86]/50 text-left group cursor-pointer"
+                    >
+                      <span className="font-heading text-lg tracking-wider text-ivory group-hover:text-[#D8BE86] uppercase">
+                        {item.label}
+                      </span>
+                      <ChevronRight size={16} className="text-[#D8BE86]/70 group-hover:translate-x-1 transition-transform" />
+                    </button>
+                  ))}
+                </div>
+
+                {/* Shop By Weave */}
+                <div className="space-y-3">
+                  <span className="text-[10px] tracking-[0.35em] font-bold text-[#D8BE86] uppercase block">
+                    By Heritage Weave
+                  </span>
+                  <div className="grid grid-cols-2 gap-2.5">
                     {productCategories.map((cat, i) => (
                       <button
                         key={cat.id || i}
@@ -321,40 +352,39 @@ const Navbar = () => {
                           setIsMobileMenuOpen(false);
                           navigate(`/collections/${cat.id}`);
                         }}
-                        className="glass-pill px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider text-ivory/85 uppercase hover:border-[#D8BE86] hover:text-[#D8BE86] transition-colors"
+                        className="flex items-center gap-2.5 p-2 rounded-xl glass-card hover:border-[#D8BE86]/50 text-left cursor-pointer"
                       >
-                        {cat.name}
+                        <img
+                          src={cat.image}
+                          alt={cat.name}
+                          className="w-9 h-9 rounded-lg object-cover border border-[#D8BE86]/25 shrink-0"
+                        />
+                        <span className="text-[11px] font-bold tracking-wider text-ivory/90 uppercase truncate">
+                          {cat.name}
+                        </span>
                       </button>
                     ))}
                   </div>
                 </div>
+              </div>
 
-                {location.pathname !== '/' && (
-                  <div className="pt-3 border-t border-gold/15">
-                    {!isAdmin ? (
-                      <Link
-                        to="/admin/login"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="inline-block px-6 py-3 bg-maroon border border-[#D8BE86]/40 text-ivory text-xs font-bold tracking-[0.2em] uppercase rounded-xl w-full text-center hover:bg-[#D8BE86] hover:text-charcoal transition-colors"
-                      >
-                        Admin Login
-                      </Link>
-                    ) : (
-                      <Link
-                        to="/admin/dashboard"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="inline-block px-6 py-3 bg-[#D8BE86] text-charcoal text-xs font-bold tracking-[0.2em] uppercase rounded-xl w-full text-center hover:bg-ivory transition-colors"
-                      >
-                        Dashboard
-                      </Link>
-                    )}
-                  </div>
-                )}
+              {/* Drawer Footer */}
+              <div className="p-5 border-t border-[#D8BE86]/20 bg-[#1A1413]/90 flex items-center justify-between text-xs">
+                <a
+                  href="tel:+919121397095"
+                  className="inline-flex items-center gap-2 text-[#D8BE86] font-semibold tracking-wider"
+                >
+                  <Phone size={14} />
+                  <span>+91 91213 97095</span>
+                </a>
+                <span className="text-[9px] uppercase tracking-widest text-ivory/45">
+                  Dharmavaram
+                </span>
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
