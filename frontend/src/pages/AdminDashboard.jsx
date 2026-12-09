@@ -279,8 +279,8 @@ const AdminDashboard = () => {
         if (window.confirm('Are you sure you want to remove this masterpiece from the collection?')) {
             try {
                 await deleteSheetsCollection(id);
+                setCollections((prev) => prev.filter((c) => String(c.id) !== String(id)));
                 setMessage('Masterpiece removed from atelier');
-                await fetchCollections();
                 refreshProducts();
             } catch (error) {
                 console.error('Error deleting:', error);
@@ -847,6 +847,16 @@ const AdminDashboard = () => {
                                                             className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-cream/80 hover:text-gold cursor-pointer"
                                                         >
                                                             Edit
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDelete(item.id)}
+                                                            aria-label={`Delete ${item.name}`}
+                                                            title="Delete Collection"
+                                                            className="px-3 py-2 rounded-lg bg-red-950/50 border border-red-500/40 text-red-300 hover:bg-red-900/60 hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider"
+                                                        >
+                                                            <Trash2 size={12} />
+                                                            <span>Delete</span>
                                                         </button>
                                                     </div>
                                                 </motion.div>

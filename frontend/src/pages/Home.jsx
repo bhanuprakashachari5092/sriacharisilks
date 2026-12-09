@@ -4,9 +4,6 @@ import { applySeo } from '../lib/seo';
 
 const MagazineLookbook = lazy(() => import('../components/MagazineLookbook'));
 const DarkLuxuryStore = lazy(() => import('../components/DarkLuxuryStore'));
-const Categories = lazy(() => import('../components/Categories'));
-const Heritage = lazy(() => import('../components/Heritage'));
-const SignaturePieces = lazy(() => import('../components/SignaturePieces'));
 
 const SectionFallback = () => (
     <div className="py-20 bg-[#120E0D] flex items-center justify-center">
@@ -30,9 +27,6 @@ const Home = () => {
             <Suspense fallback={<SectionFallback />}>
                 <MagazineLookbook />
                 <DarkLuxuryStore />
-                <Categories />
-                <Heritage />
-                <SignaturePieces />
             </Suspense>
         </div>
     );
